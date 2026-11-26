@@ -369,6 +369,18 @@ object ServerCommands {
         |""".stripMargin,
   )
 
+  val StartRunSession = new ParametrizedCommand[DebugAdapterStartParams](
+    "metals-run-session-start",
+    "Run main class in a subprocess",
+    """|Runs a main class using the `shellCommand` of the run code lens and sends
+       |its output to the client as log messages. Clients that implement
+       |`metals-run-session-start` themselves never send it to the server, this
+       |is a fallback for clients that forward code lens commands as they are
+       |(e.g. generic LSP clients). Requires the `runProvider` option.
+       |""".stripMargin,
+    "DebugSessionParameters object with the `shellCommand` field in its data",
+  )
+
   val StartMainClass = new ParametrizedCommand[DebugUnresolvedMainClassParams](
     "debug-adapter-start",
     "Start main class",
@@ -881,6 +893,7 @@ object ServerCommands {
       ListBuildTargets,
       ScanWorkspaceSources,
       StartDebugAdapter,
+      StartRunSession,
       StartMainClass,
       StartTestSuite,
       ResolveAndStartTestSuite,

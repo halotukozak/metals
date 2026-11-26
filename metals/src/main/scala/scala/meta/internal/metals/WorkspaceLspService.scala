@@ -32,6 +32,7 @@ import scala.meta.internal.metals.config.StatusBarState
 import scala.meta.internal.metals.config.UserConfiguration
 import scala.meta.internal.metals.debug.DebugProvider
 import scala.meta.internal.metals.debug.DiscoveryFailures
+import scala.meta.internal.metals.debug.ShellRun
 import scala.meta.internal.metals.doctor.DoctorVisibilityDidChangeParams
 import scala.meta.internal.metals.doctor.HeadDoctor
 import scala.meta.internal.metals.findfiles.FindTextInDependencyJarsRequest
@@ -1402,6 +1403,25 @@ class WorkspaceLspService(
           case None =>
             failedRequest(
               s"Could not find folder for build targets: ${targets.mkString(",")}"
+            ).asJavaObject
+        }
+      case ServerCommands.StartRunSession(params) =>
+        val targets = Option(params.targets).map(_.asScala).getOrElse(Nil)
+        val service = folderServices
+          .find(s => targets.forall(s.supportsBuildTarget(_).isDefined))
+        (service, ShellRun.shellCommand(params.data)) match {
+          case (Some(service), Some(command)) =>
+            ShellRun
+              .run(command, service.path, languageClient)
+              .map(_ => null: Object)
+              .asJavaObject
+          case (None, _) =>
+            failedRequest(
+              s"Could not find folder for build targets: ${targets.mkString(",")}"
+            ).asJavaObject
+          case (_, None) =>
+            failedRequest(
+              "Missing `shellCommand`, the client needs `runProvider` enabled"
             ).asJavaObject
         }
       case ServerCommands.StartMainClass(params) if params.mainClass != null =>
