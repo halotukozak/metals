@@ -3,6 +3,8 @@ package tests
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.util.Properties
 
+import scala.meta.internal.metals.ClientCommands
+import scala.meta.internal.metals.ServerCommands
 import scala.meta.internal.metals.clients.language.NoopLanguageClient
 import scala.meta.internal.metals.debug.ShellRun
 import scala.meta.io.AbsolutePath
@@ -11,6 +13,13 @@ import com.google.gson.JsonParser
 import org.eclipse.lsp4j.MessageParams
 
 class ShellRunSuite extends BaseSuite {
+
+  // VS Code fails to start the server when an advertised server command
+  // has the same id as a command registered by the client.
+  test("no-advertised-client-command-ids") {
+    val clientIds = ClientCommands.all.map(_.id).toSet
+    assertEquals(ServerCommands.allIds.intersect(clientIds), Set.empty[String])
+  }
 
   test("shell-command-from-data") {
     def command(json: String) =

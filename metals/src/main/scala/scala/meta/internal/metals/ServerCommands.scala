@@ -369,6 +369,8 @@ object ServerCommands {
         |""".stripMargin,
   )
 
+  // Not part of `all`: it must not be advertised in `executeCommandProvider`
+  // because VS Code registers a client command with the same id.
   val StartRunSession = new ParametrizedCommand[DebugAdapterStartParams](
     "metals-run-session-start",
     "Run main class in a subprocess",
@@ -893,7 +895,6 @@ object ServerCommands {
       ListBuildTargets,
       ScanWorkspaceSources,
       StartDebugAdapter,
-      StartRunSession,
       StartMainClass,
       StartTestSuite,
       ResolveAndStartTestSuite,
