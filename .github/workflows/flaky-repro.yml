@@ -1,0 +1,72 @@
+name: Flaky repro
+on:
+  push:
+    branches:
+      - ci-flaky-repro-fix2
+  workflow_dispatch:
+
+jobs:
+  repro:
+    name: add-new-file #${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    env:
+      ITERATIONS: 150
+      STRESS: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: coursier/setup-action@v3
+        with:
+          apps: ''
+      - uses: actions/setup-java@v6.0.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: coursier/cache-action@v8
+        with:
+          ignoreJob: true
+          ignoreMatrix: true
+      - uses: sbt/setup-sbt@v1
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@scalameta.org"
+          git config --global user.name "CI Bot"
+      - name: Prepare (bloop, compile tests)
+        shell: bash
+        env:
+          TEST_SHARD: '1'
+          TEST_SHARD_COUNT: '1'
+        run: |
+          # bin/test.sh warms up bloop and then runs the given sbt command.
+          bin/test.sh 'unit/Test/compile'
+      - name: Loop
+        shell: bash
+        env:
+          TEST_SHARD: '1'
+          TEST_SHARD_COUNT: '1'
+          JAVA_VERSION: '17'
+        run: |
+          mkdir -p repro-logs
+          for i in $(seq 1 $STRESS); do (timeout 3000 yes > /dev/null &) ; done
+          sbt -Dsbt.server.forcestart=true --client "unit/Test/compile" > /dev/null 2>&1 || true
+          for i in $(seq 1 $ITERATIONS); do
+            sbt --client 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite -- *add-new-file' 2>&1 | tee repro-logs/run-$i.log || true
+          done
+          pkill -x yes || true
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "ITER=$(cat repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | grep -c 'Passed: Total\|Failed: Total')"
+          echo "FAILED=$(cat repro-logs/*.log | grep -c '==> X')"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repro-logs-${{ matrix.n }}
+          path: repro-logs
+          retention-days: 5
