@@ -15,7 +15,7 @@ jobs:
       matrix:
         # `shard2` runs the whole CI shard in which both flaky suites were seen failing.
         # `loop` runs only the two suites repeatedly.
-        mode: [loop]
+        mode: [shard2]
         n: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
@@ -39,6 +39,17 @@ jobs:
         shell: bash
         run: |
           mkdir -p repro-logs
+          # Diagnostics: dump the threads of the forked test JVM every 8 seconds, so that a hang
+          # of the presentation compiler can be inspected after the fact.
+          (
+            while true; do
+              sleep 8
+              for pid in $(pgrep -f 'sbt.ForkMain' || true); do
+                echo "=== $(date -u +%H:%M:%S) pid $pid"
+                jstack "$pid" 2>&1 || true
+              done >> repro-logs/jstack.txt
+            done
+          ) &
           if [ "${{ matrix.mode }}" = "shard2" ]; then
             TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
           else
