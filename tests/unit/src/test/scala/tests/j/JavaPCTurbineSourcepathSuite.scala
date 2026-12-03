@@ -163,10 +163,7 @@ class JavaPCTurbineSourcepathSuite
   // 1. The file has a new binary name that turbine has never seen
   // 2. The package index must be updated to include the new file
   // 3. TurbineClasspathFileManager.hasPendingSource must find it
-  test(
-    new munit.TestOptions("add-new-file")
-      .withTags(Set[munit.Tag](tests.Rerun(40)))
-  ) {
+  test("add-new-file") {
     cleanWorkspace()
     for {
       _ <- initialize(
