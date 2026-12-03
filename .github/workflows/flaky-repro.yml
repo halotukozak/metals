@@ -15,8 +15,8 @@ jobs:
       matrix:
         # `shard2` runs the whole CI shard in which both flaky suites were seen failing.
         # `loop` runs only the two suites repeatedly.
-        mode: [shard2]
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        mode: [loop]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v7
       - uses: coursier/setup-action@v3
@@ -54,8 +54,8 @@ jobs:
             TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
           else
             # Fail loudly if no test actually ran (e.g. missing env).
-            for i in 1 2 3 4 5 6 7 8; do
-              bin/test.sh 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite tests.inlayHints.InlayHintsLspSuite' 2>&1 | tee repro-logs/run-$i.log || true
+            for i in 1; do
+              bin/test.sh 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite' 2>&1 | tee repro-logs/run-$i.log || true
             done
           fi
         env:

@@ -171,11 +171,17 @@ class TurbineCompiler[T](
           Future.successful(result)
         } else {
           val toCompile = sourcepathSources()
+          scribe.info(
+            s"TURBINE-DEBUG batch-start snapshot=${toCompile.map(_.javaFileObject.getName()).mkString(",")}"
+          )
           for {
             _ <- sleeper.sleep(debounceDelay)
           } yield {
             val result = doCompileNow()
             toCompile.foreach(_.isCompiled.set(true))
+            scribe.info(
+              s"TURBINE-DEBUG batch-done flagged=${toCompile.map(_.javaFileObject.getName()).mkString(",")} symbols=${result.lowered.symbols().size()}"
+            )
             result
           }
         }
@@ -229,7 +235,11 @@ class TurbineCompiler[T](
       turbineCache.foreach(_.writeCache(result))
     }
 
-    if (isFirstCompile.getAndSet(false)) {
+    val first = isFirstCompile.getAndSet(false)
+    scribe.info(
+      s"TURBINE-DEBUG compileNow first=$first units=${allCompilationUnits().size}"
+    )
+    if (first) {
       loadFromCache(TurbineCompiler.validClasspaths(classpath())) match {
         case Some(cachedResult) =>
           result = cachedResult
@@ -312,6 +322,9 @@ class TurbineCompiler[T](
       !packageName.endsWith("/"),
       s"package name '$packageName' cannot end with '/'. It should be a javac dot-separate package name like 'com.foo'",
     )
+    scribe.info(
+      s"TURBINE-DEBUG add pkg=$packageName file=${javaFileObject.getName()} thread=${Thread.currentThread().getName()}"
+    )
     val deque = sourcepathByPackageName.getOrElseUpdate(
       packageName,
       new ju.concurrent.ConcurrentLinkedDeque[SourcepathJavaFileObject](),
@@ -378,6 +391,9 @@ class TurbineCompiler[T](
       case None =>
         ju.Collections.emptyList()
       case Some(deque) =>
+        scribe.info(
+          s"TURBINE-DEBUG list pkg=$packageName entries=${deque.asScala.map(o => o.javaFileObject.getName() + ":compiled=" + o.isCompiled.get() + ":deleted=" + o.isDeleted.get()).mkString(",")}"
+        )
         val isHandledFileName = new ju.HashSet[String]()
         deque.asScala.view
           .flatMap(obj =>
