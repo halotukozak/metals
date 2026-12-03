@@ -1,0 +1,64 @@
+name: Flaky repro
+on:
+  push:
+    branches:
+      - ci-flaky-repro
+  workflow_dispatch:
+
+jobs:
+  repro:
+    name: ${{ matrix.mode }} #${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        # `shard2` runs the whole CI shard in which both flaky suites were seen failing.
+        # `loop` runs only the two suites repeatedly.
+        mode: [shard2, loop]
+        n: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: coursier/setup-action@v3
+        with:
+          apps: ''
+      - uses: actions/setup-java@v6.0.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: coursier/cache-action@v8
+        with:
+          ignoreJob: true
+          ignoreMatrix: true
+      - uses: sbt/setup-sbt@v1
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@scalameta.org"
+          git config --global user.name "CI Bot"
+      - name: Run
+        shell: bash
+        run: |
+          mkdir -p repro-logs
+          if [ "${{ matrix.mode }}" = "shard2" ]; then
+            TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
+          else
+            for i in 1 2 3 4 5 6 7 8; do
+              bin/test.sh 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite tests.inlayHints.InlayHintsLspSuite' 2>&1 | tee repro-logs/run-$i.log || true
+            done
+          fi
+        env:
+          JAVA_VERSION: '17'
+      - name: Summary of failed tests
+        if: always()
+        shell: bash
+        run: |
+          echo "### Failed tests (${{ matrix.mode }} #${{ matrix.n }})" >> "$GITHUB_STEP_SUMMARY"
+          grep -hE "==> X" repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | sed -E 's/^.*==> X //' | cut -c1-200 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "FAILED_COUNT=$(grep -hc '==> X' repro-logs/*.log | paste -sd+ - | bc)"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repro-logs-${{ matrix.mode }}-${{ matrix.n }}
+          path: repro-logs
+          retention-days: 5
