@@ -54,7 +54,7 @@ jobs:
             TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
           else
             # Fail loudly if no test actually ran (e.g. missing env).
-            for i in 1; do
+            for i in 1 2 3 4 5 6 7 8; do
               bin/test.sh 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite' 2>&1 | tee repro-logs/run-$i.log || true
             done
           fi
