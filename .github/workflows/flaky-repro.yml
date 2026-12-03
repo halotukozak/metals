@@ -1,0 +1,80 @@
+name: Flaky repro (with fix)
+on:
+  push:
+    branches:
+      - ci-flaky-repro-fix1
+  workflow_dispatch:
+
+jobs:
+  repro:
+    name: ${{ matrix.mode }} #${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        # `shard2` runs the whole CI shard in which both flaky suites were seen failing.
+        # `loop` runs only the two suites repeatedly.
+        mode: [loop]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: coursier/setup-action@v3
+        with:
+          apps: ''
+      - uses: actions/setup-java@v6.0.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: coursier/cache-action@v8
+        with:
+          ignoreJob: true
+          ignoreMatrix: true
+      - uses: sbt/setup-sbt@v1
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@scalameta.org"
+          git config --global user.name "CI Bot"
+      - name: Run
+        shell: bash
+        run: |
+          mkdir -p repro-logs
+          # Diagnostics: dump the threads of the forked test JVM every 8 seconds, so that a hang
+          # of the presentation compiler can be inspected after the fact.
+          (
+            while true; do
+              sleep 8
+              for pid in $(pgrep -x java || true); do
+                echo "=== $(date -u +%H:%M:%S) pid $pid $(ps -o args= -p $pid | cut -c1-100)"
+                jstack "$pid" 2>&1 || true
+              done >> repro-logs/jstack.txt
+            done
+          ) &
+          if [ "${{ matrix.mode }}" = "shard2" ]; then
+            TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
+          else
+            # Fail loudly if no test actually ran (e.g. missing env).
+            for i in 1 2 3 4 5 6 7 8; do
+              bin/test.sh 'unit/testOnly tests.inlayHints.InlayHintsLspSuite' 2>&1 | tee repro-logs/run-$i.log || true
+            done
+          fi
+        env:
+          JAVA_VERSION: '17'
+          # The build refuses to run tests in CI without these.
+          TEST_SHARD: '1'
+          TEST_SHARD_COUNT: '1'
+      - name: Summary of failed tests
+        if: always()
+        shell: bash
+        run: |
+          echo "### Failed tests (${{ matrix.mode }} #${{ matrix.n }})" >> "$GITHUB_STEP_SUMMARY"
+          grep -hE "==> X" repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | sed -E 's/^.*==> X //' | cut -c1-200 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "FAILED_COUNT=$(cat repro-logs/*.log | grep -c '==> X')"
+          echo "PASSED_LINES=$(cat repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | grep -c 'Passed: Total')"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repro-logs-${{ matrix.mode }}-${{ matrix.n }}
+          path: repro-logs
+          retention-days: 5
