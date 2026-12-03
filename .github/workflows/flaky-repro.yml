@@ -7,16 +7,16 @@ on:
 
 jobs:
   repro:
-    name: ${{ matrix.mode }} #${{ matrix.n }}
+    name: add-new-file #${{ matrix.n }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        # `shard2` runs the whole CI shard in which both flaky suites were seen failing.
-        # `loop` runs only the two suites repeatedly.
-        mode: [loop]
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        n: [1]
+    env:
+      ITERATIONS: 3
+      STRESS: 2
     steps:
       - uses: actions/checkout@v7
       - uses: coursier/setup-action@v3
@@ -35,46 +35,38 @@ jobs:
         run: |
           git config --global user.email "ci@scalameta.org"
           git config --global user.name "CI Bot"
-      - name: Run
+      - name: Prepare (bloop, compile tests)
         shell: bash
-        run: |
-          mkdir -p repro-logs
-          # Diagnostics: dump the threads of the forked test JVM every 8 seconds, so that a hang
-          # of the presentation compiler can be inspected after the fact.
-          (
-            while true; do
-              sleep 8
-              for pid in $(pgrep -x java || true); do
-                echo "=== $(date -u +%H:%M:%S) pid $pid $(ps -o args= -p $pid | cut -c1-100)"
-                jstack "$pid" 2>&1 || true
-              done >> repro-logs/jstack.txt
-            done
-          ) &
-          if [ "${{ matrix.mode }}" = "shard2" ]; then
-            TEST_SHARD=2 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee repro-logs/run.log || true
-          else
-            # Fail loudly if no test actually ran (e.g. missing env).
-            for i in 1 2 3 4 5 6 7 8; do
-              bin/test.sh 'unit/testOnly tests.inlayHints.InlayHintsLspSuite' 2>&1 | tee repro-logs/run-$i.log || true
-            done
-          fi
         env:
-          JAVA_VERSION: '17'
-          # The build refuses to run tests in CI without these.
           TEST_SHARD: '1'
           TEST_SHARD_COUNT: '1'
-      - name: Summary of failed tests
+        run: |
+          # bin/test.sh warms up bloop and then runs the given sbt command.
+          bin/test.sh 'unit/Test/compile'
+      - name: Loop
+        shell: bash
+        env:
+          TEST_SHARD: '1'
+          TEST_SHARD_COUNT: '1'
+          JAVA_VERSION: '17'
+        run: |
+          mkdir -p repro-logs
+          for i in $(seq 1 $STRESS); do (timeout 3000 yes > /dev/null &) ; done
+          sbt -Dsbt.server.forcestart=true --client "unit/Test/compile" > /dev/null 2>&1 || true
+          for i in $(seq 1 $ITERATIONS); do
+            sbt --client 'unit/testOnly tests.j.JavaPCTurbineSourcepathSuite -- *add-new-file' 2>&1 | tee repro-logs/run-$i.log || true
+          done
+          pkill -x yes || true
+      - name: Summary
         if: always()
         shell: bash
         run: |
-          echo "### Failed tests (${{ matrix.mode }} #${{ matrix.n }})" >> "$GITHUB_STEP_SUMMARY"
-          grep -hE "==> X" repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | sed -E 's/^.*==> X //' | cut -c1-200 | tee -a "$GITHUB_STEP_SUMMARY" || true
-          echo "FAILED_COUNT=$(cat repro-logs/*.log | grep -c '==> X')"
-          echo "PASSED_LINES=$(cat repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | grep -c 'Passed: Total')"
+          echo "ITER=$(cat repro-logs/*.log | sed 's/\x1b\[[0-9;]*m//g' | grep -c 'Passed: Total\|Failed: Total')"
+          echo "FAILED=$(cat repro-logs/*.log | grep -c '==> X')"
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: repro-logs-${{ matrix.mode }}-${{ matrix.n }}
+          name: repro-logs-${{ matrix.n }}
           path: repro-logs
           retention-days: 5
