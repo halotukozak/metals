@@ -85,7 +85,6 @@ import ch.epfl.scala.bsp4j.CompileReport
 import com.google.common.collect.HashBiMap
 import org.eclipse.lsp4j as l
 import org.eclipse.lsp4j.*
-import org.eclipse.lsp4j.ExecuteCommandParams
 import org.eclipse.lsp4j.jsonrpc.messages.Either as JEither
 
 /**

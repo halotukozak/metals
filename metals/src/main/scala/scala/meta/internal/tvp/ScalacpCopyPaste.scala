@@ -10,9 +10,6 @@ import scala.meta.internal.scalacp.*
 import scala.meta.internal.semanticdb as s
 import scala.meta.internal.semanticdb.Language as l
 import scala.meta.internal.semanticdb.Scala.*
-import scala.meta.internal.semanticdb.Scala.Descriptor as d
-import scala.meta.internal.semanticdb.Scala.DisplayNames as dn
-import scala.meta.internal.semanticdb.Scala.Names as n
 import scala.meta.internal.semanticdb.SymbolInformation.Kind as k
 import scala.meta.internal.semanticdb.SymbolInformation.Property as p
 
@@ -73,9 +70,9 @@ object ScalacpCopyPaste {
       }
     }
     def symbolName: String = {
-      if (sym.isRootPackage) n.RootPackage.value
-      else if (sym.isEmptyPackage) n.EmptyPackage.value
-      else if (sym.isConstructor) n.Constructor.value
+      if (sym.isRootPackage) Names.RootPackage.value
+      else if (sym.isEmptyPackage) Names.EmptyPackage.value
+      else if (sym.isConstructor) Names.Constructor.value
       else {
         def loop(value: String): String = {
           val i = value.lastIndexOf("$$")
@@ -90,9 +87,9 @@ object ScalacpCopyPaste {
         case sym: SymbolInfoSymbol =>
           sym.kind match {
             case k.LOCAL | k.OBJECT | k.PACKAGE_OBJECT =>
-              d.Term(symbolName)
+              Descriptor.Term(symbolName)
             case k.METHOD if sym.isValMethod =>
-              d.Term(symbolName)
+              Descriptor.Term(symbolName)
             case k.METHOD | k.CONSTRUCTOR | k.MACRO =>
               val overloads = {
                 val peers = sym.parent.get.semanticdbDecls.syms
@@ -110,26 +107,26 @@ object ScalacpCopyPaste {
                   else s"(+${index})"
                 }
               }
-              d.Method(symbolName, disambiguator)
+              Descriptor.Method(symbolName, disambiguator)
             case k.TYPE | k.CLASS | k.TRAIT =>
-              d.Type(symbolName)
+              Descriptor.Type(symbolName)
             case k.PACKAGE =>
-              d.Package(symbolName)
+              Descriptor.Package(symbolName)
             case k.PARAMETER =>
-              d.Parameter(symbolName)
+              Descriptor.Parameter(symbolName)
             case k.TYPE_PARAMETER =>
-              d.TypeParameter(symbolName)
+              Descriptor.TypeParameter(symbolName)
             case skind =>
               sys.error(s"unsupported kind $skind for symbol $sym")
           }
         case sym: ExternalSymbol =>
           // scalacp deviation: since we are only interested in definitions (not
-          // signatures) it's safe to emit `d.Package` for all term references.
-          if (sym.entry.entryType == 9) d.Type(symbolName)
-          else if (sym.entry.entryType == 10) d.Package(symbolName)
-          else d.Type(symbolName)
+          // signatures) it's safe to emit `Descriptor.Package` for all term references.
+          if (sym.entry.entryType == 9) Descriptor.Type(symbolName)
+          else if (sym.entry.entryType == 10) Descriptor.Package(symbolName)
+          else Descriptor.Type(symbolName)
         case NoSymbol =>
-          d.None
+          Descriptor.None
       }
     }
     def semanticdbDecls: SemanticdbDecls = {
@@ -171,7 +168,10 @@ object ScalacpCopyPaste {
             if (sym.isUsefulField && sym.isMutable) {
               val setterSymbolName = ssym.desc.name.toString + "_="
               val setterSym =
-                Symbols.Global(ssym.owner, d.Method(setterSymbolName, "()"))
+                Symbols.Global(
+                  ssym.owner,
+                  Descriptor.Method(setterSymbolName, "()"),
+                )
               sbuf += setterSym
             }
           }
@@ -443,10 +443,10 @@ object ScalacpCopyPaste {
     }
 
     private def displayName: String = {
-      if (sym.isRootPackage) dn.RootPackage
-      else if (sym.isEmptyPackage) dn.EmptyPackage
-      else if (sym.isConstructor) dn.Constructor
-      else if (sym.name.startsWith("_$")) dn.Anonymous
+      if (sym.isRootPackage) DisplayNames.RootPackage
+      else if (sym.isEmptyPackage) DisplayNames.EmptyPackage
+      else if (sym.isConstructor) DisplayNames.Constructor
+      else if (sym.name.startsWith("_$")) DisplayNames.Anonymous
       else if (sym.isPackageObject) sym.ssym.owner.desc.value
       else sym.symbolName
     }
