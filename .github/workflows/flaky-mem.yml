@@ -1,0 +1,66 @@
+name: Flaky memory diagnostics
+on:
+  push:
+    branches:
+      - ci-flaky-mem
+  workflow_dispatch:
+
+jobs:
+  shard:
+    name: shard 1/8 #${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: coursier/setup-action@v3
+        with:
+          apps: ''
+      - uses: actions/setup-java@v6.0.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: coursier/cache-action@v8
+        with:
+          ignoreJob: true
+          ignoreMatrix: true
+      - uses: sbt/setup-sbt@v1
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@scalameta.org"
+          git config --global user.name "CI Bot"
+      - name: Run
+        shell: bash
+        run: |
+          mkdir -p mem-logs
+          # Sample memory every 5 seconds: system total/available and the RSS of every java process.
+          (
+            while true; do
+              {
+                echo "=== $(date -u +%H:%M:%S)"
+                free -m | sed -n '1,2p'
+                ps -eo rss,args --sort=-rss | head -6 | cut -c1-160
+              } >> mem-logs/mem.txt
+              sleep 5
+            done
+          ) &
+          TEST_SHARD=1 TEST_SHARD_COUNT=8 bin/test.sh unit/test 2>&1 | tee mem-logs/run.log || true
+        env:
+          JAVA_VERSION: '17'
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          echo "FAILED_COUNT=$(sed 's/\x1b\[[0-9;]*m//g' mem-logs/run.log | grep -c '==> X')"
+          echo "min available MB: $(grep -A1 '^Mem:' mem-logs/mem.txt | awk '/^Mem:/{print $7}' | sort -n | head -1)"
+          echo "max java RSS MB: $(grep -E '^ *[0-9]+ .*java' mem-logs/mem.txt | awk '{print int($1/1024)}' | sort -n | tail -1)"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mem-logs-${{ matrix.n }}
+          path: mem-logs
+          retention-days: 5
