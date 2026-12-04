@@ -73,13 +73,10 @@ class JavacSourcepathFileManager(
       case "SOURCE_PATH" =>
         val pkgSymbol = packageName.replace('.', '/') + '/'
         val result =
-          packageListing.listPackage(pkgSymbol).asScala.map {
-            case j: JavaFileObject => j: JavaFileObject
-            case els =>
-              throw new IllegalArgumentException(
-                s"Expected JavaFileObject, got $els"
-              )
-          }
+          packageListing
+            .listPackage(pkgSymbol)
+            .asScala
+            .map(j => j: JavaFileObject)
         result.asJava
       case _ =>
         super.list(location, packageName, kinds, recurse)
