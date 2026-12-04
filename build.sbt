@@ -950,6 +950,9 @@ lazy val input3 = project
     scalacOptions ~= { options =>
       options.filter(!_.contains("-Wunused"))
     },
+    // These sources are shared with the Scala 2.13 `input` project, where
+    // the `x*` vararg splice is not available, so they must keep `x: _*`.
+    scalacOptions += "-Wconf:msg=no longer supported for vararg splices:silent",
   )
   .disablePlugins(ScalafixPlugin)
 
