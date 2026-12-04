@@ -955,6 +955,8 @@ lazy val input3 = project
     scalacOptions += "-Wconf:msg=no longer supported for vararg splices:silent",
     // The pattern matching fixture deliberately contains a bare tuple expression.
     scalacOptions += "-Wconf:msg=A pure expression does nothing in statement position:silent",
+    // The dotted.filename fixture intentionally exercises such a file name.
+    scalacOptions += "-Wconf:msg=will be encoded on the classpath:silent",
   )
   .disablePlugins(ScalafixPlugin)
 
