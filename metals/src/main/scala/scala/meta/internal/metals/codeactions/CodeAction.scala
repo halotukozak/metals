@@ -1,5 +1,6 @@
 package scala.meta.internal.metals.codeactions
 
+import scala.annotation.unused
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 import scala.reflect.ClassTag
@@ -56,8 +57,8 @@ trait CodeAction {
   type ActionCommand = ParametrizedCommand[CommandData]
   def command: Option[ActionCommand] = None
 
-  def handleCommand(data: CommandData, token: CancelToken)(implicit
-      ec: ExecutionContext
+  def handleCommand(@unused data: CommandData, @unused token: CancelToken)(
+      implicit @unused ec: ExecutionContext
   ): Future[Unit] = Future.unit
 
   def resolveCodeAction(codeAction: l.CodeAction, token: CancelToken)(implicit

@@ -953,6 +953,8 @@ lazy val input3 = project
     // These sources are shared with the Scala 2.13 `input` project, where
     // the `x*` vararg splice is not available, so they must keep `x: _*`.
     scalacOptions += "-Wconf:msg=no longer supported for vararg splices:silent",
+    // The pattern matching fixture deliberately contains a bare tuple expression.
+    scalacOptions += "-Wconf:msg=A pure expression does nothing in statement position:silent",
   )
   .disablePlugins(ScalafixPlugin)
 

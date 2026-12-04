@@ -1,5 +1,6 @@
 package scala.meta.internal.builds
 
+import scala.annotation.unused
 import scala.concurrent.Future
 
 import scala.meta.internal.bsp.BspConfigGenerationStatus.*
@@ -23,7 +24,7 @@ trait BuildServerProvider extends BuildTool {
       systemProcess: List[String] => CancelableFuture[
         BspConfigGenerationStatus
       ],
-      statusBar: StatusBar,
+      @unused statusBar: StatusBar,
   ): CancelableFuture[BspConfigGenerationStatus] =
     createBspFileArgs(workspace).map(systemProcess).getOrElse {
       CancelableFuture(
