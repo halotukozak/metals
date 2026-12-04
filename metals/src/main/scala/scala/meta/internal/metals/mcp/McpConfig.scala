@@ -400,8 +400,6 @@ object NoClient
     )
 
 object Client {
-  // lazy: the editor objects extend `Client` and use the defaults from this
-  // companion, so referencing them eagerly here yields nulls (init cycle).
   lazy val allClients: List[Client] =
     List(VSCodeEditor, KiloCodeEditor, CursorEditor, Claude, Codex, OpenCode)
 }
