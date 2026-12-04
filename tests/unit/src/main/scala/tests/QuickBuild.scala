@@ -18,7 +18,6 @@ import scala.meta.internal.metals.Timer
 import scala.meta.internal.mtags.MD5
 import scala.meta.io.AbsolutePath
 
-import bloop.config.Config
 import bloop.config.Config as C
 import bloop.config.Tag
 import com.google.gson.Gson
@@ -110,7 +109,7 @@ case class QuickBuild(
         .toList
 
       if (frameworks.isEmpty) None
-      else Some(Config.Test(frameworks, Config.TestOptions.empty))
+      else Some(C.Test(frameworks, C.TestOptions.empty))
     }
     val baseDirectory: Path = workspace.resolve(id).toNIO
     val binaryVersion: String = scalaBinaryVersion
@@ -309,25 +308,25 @@ case class QuickBuild(
 
 object QuickBuild {
   val supportedTestFrameworks: Map[String, C.TestFramework] = Map(
-    "org.scalatest::scalatest" -> Config.TestFramework.ScalaTest,
-    "com.lihaoyi::utest" -> Config.TestFramework(
+    "org.scalatest::scalatest" -> C.TestFramework.ScalaTest,
+    "com.lihaoyi::utest" -> C.TestFramework(
       List("utest.runner.Framework")
     ),
-    "org.scalameta::munit" -> Config.TestFramework.munit,
-    "junit:junit" -> Config.TestFramework.JUnit,
-    "com.github.sbt.junit:jupiter-interface" -> Config.TestFramework(
+    "org.scalameta::munit" -> C.TestFramework.munit,
+    "junit:junit" -> C.TestFramework.JUnit,
+    "com.github.sbt.junit:jupiter-interface" -> C.TestFramework(
       List("com.github.sbt.junit.jupiter.sbt.JupiterFramework")
     ),
-    "com.disneystreaming::weaver-cats" -> Config.TestFramework(
+    "com.disneystreaming::weaver-cats" -> C.TestFramework(
       List("weaver.framework.CatsEffect")
     ),
-    "com.lihaoyi:mill-contrib-testng" -> Config.TestFramework(
+    "com.lihaoyi:mill-contrib-testng" -> C.TestFramework(
       List("mill.testng.TestNGFramework")
     ),
-    "dev.zio::zio-test-sbt" -> Config.TestFramework(
+    "dev.zio::zio-test-sbt" -> C.TestFramework(
       List("zio.test.sbt.ZTestFramework")
     ),
-    "io.getkyo::kyo-test-runner" -> Config.TestFramework(
+    "io.getkyo::kyo-test-runner" -> C.TestFramework(
       List("kyo.test.runner.SbtFramework")
     ),
   )

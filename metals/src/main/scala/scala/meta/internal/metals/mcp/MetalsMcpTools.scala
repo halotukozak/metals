@@ -26,8 +26,6 @@ import scala.meta.internal.metals.ScalaVersionSelector
 import scala.meta.internal.metals.ScalaVersions
 import scala.meta.internal.metals.TaskProgress
 import scala.meta.internal.metals.mcp.McpPrinter.*
-import scala.meta.internal.metals.mcp.McpQueryEngine
-import scala.meta.internal.metals.mcp.SymbolType
 import scala.meta.internal.mtags.CoursierComplete
 import scala.meta.io.AbsolutePath
 

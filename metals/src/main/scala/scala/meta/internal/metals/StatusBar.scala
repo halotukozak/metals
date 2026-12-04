@@ -37,7 +37,8 @@ final class StatusBar(
     addMessage(MetalsStatusParams(message))
   }
 
-  private var scheduledFuture: ScheduledFuture[?] = _
+  private var scheduledFuture: ScheduledFuture[?] =
+    scala.compiletime.uninitialized
 
   def start(
       sh: ScheduledExecutorService,

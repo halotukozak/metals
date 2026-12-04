@@ -14,7 +14,7 @@ final class DebugServer(
 )(implicit ec: ExecutionContext)
     extends Cancelable {
   @volatile private var isCancelled = false
-  @volatile private var proxy: DebugProxy = _
+  @volatile private var proxy: DebugProxy = scala.compiletime.uninitialized
 
   lazy val listen: Future[Unit] = {
     def loop: Future[Unit] = {

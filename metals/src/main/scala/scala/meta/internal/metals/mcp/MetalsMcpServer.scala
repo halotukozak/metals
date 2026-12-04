@@ -13,7 +13,6 @@ import scala.meta.internal.metals.Diagnostics
 import scala.meta.internal.metals.FormattingProvider
 import scala.meta.internal.metals.MetalsServerConfig
 import scala.meta.internal.metals.ScalaVersionSelector
-import scala.meta.internal.metals.mcp.McpQueryEngine
 import scala.meta.io.AbsolutePath
 
 import io.modelcontextprotocol.server.McpServer

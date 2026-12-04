@@ -8,7 +8,6 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
-import scala.annotation.nowarn
 import scala.annotation.unused
 import scala.collection.concurrent.TrieMap
 import scala.concurrent.ExecutionContextExecutorService
@@ -27,8 +26,6 @@ import scala.meta.inputs.Input
 import scala.meta.inputs.Position
 import scala.meta.internal
 import scala.meta.internal.async.CompletableCancelToken
-import scala.meta.internal.metals.CompilerOffsetParamsUtils
-import scala.meta.internal.metals.CompilerRangeParamsUtils
 import scala.meta.internal.metals.Compilers.PresentationCompilerKey
 import scala.meta.internal.metals.MetalsEnrichments.*
 import scala.meta.internal.metals.decompile.DecompileBytecode
@@ -1768,7 +1765,7 @@ class Compilers(
       }
     }
 
-    if (path.isProtoFilename) loadProtoCompiler(path)
+    if (path.isProtoFilename) loadProtoCompiler()
     else if (!path.isScalaFilename && !path.isJavaFilename) None
     else if (path.isWorksheet)
       loadWorksheetCompiler(path).orElse(fromBuildTarget)
@@ -1915,10 +1912,7 @@ class Compilers(
     )
   }
 
-  private def loadProtoCompiler(
-      @nowarn("cat=unused-params")
-      path: AbsolutePath
-  ): Option[PresentationCompiler] = {
+  private def loadProtoCompiler(): Option[PresentationCompiler] = {
     Some(protoCompiler)
   }
 

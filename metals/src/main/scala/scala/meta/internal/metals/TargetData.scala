@@ -2,7 +2,6 @@ package scala.meta.internal.metals
 
 import java.nio.file.Path
 import java.util
-import java.util as ju
 import java.util.concurrent.ConcurrentLinkedQueue
 
 import scala.collection.concurrent.TrieMap
@@ -325,7 +324,7 @@ final class TargetData() {
   }
 
   def allWorkspaceJars: Iterator[AbsolutePath] = {
-    val isVisited = new ju.HashSet[AbsolutePath]()
+    val isVisited = new util.HashSet[AbsolutePath]()
 
     Iterator(
       for {

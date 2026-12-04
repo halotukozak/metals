@@ -16,7 +16,6 @@ import scala.reflect.classTag
 import scala.meta.internal.metals.Cancelable
 import scala.meta.internal.metals.JsonParser.*
 import scala.meta.internal.metals.MetalsEnrichments.*
-import scala.meta.internal.metals.debug.DebugProtocol
 
 import com.google.gson.JsonElement
 import org.eclipse.lsp4j.debug.*
@@ -40,7 +39,9 @@ private[debug] final class RemoteServer(
 
   private val remote = new SocketEndpoint(socket)
   private val ongoing = new TrieMap[String, Response => Unit]()
-  private val id = new AtomicInteger(DebugProtocol.FirstMessageId)
+  private val id = new AtomicInteger(
+    scala.meta.internal.metals.debug.DebugProtocol.FirstMessageId
+  )
   lazy val listening: Future[Unit] = Future(listen())
 
   override def initialize(
@@ -130,7 +131,10 @@ private[debug] final class RemoteServer(
   override def disconnect(
       args: DisconnectArguments
   ): CompletableFuture[Void] = {
-    sendRequest(DebugProtocol.DisconnectRequest.name, args)
+    sendRequest(
+      scala.meta.internal.metals.debug.DebugProtocol.DisconnectRequest.name,
+      args,
+    )
   }
 
   override def threads(): CompletableFuture[ThreadsResponse] = {

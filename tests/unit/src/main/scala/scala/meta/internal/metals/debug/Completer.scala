@@ -8,7 +8,7 @@ import org.eclipse.lsp4j.debug.CompletionsResponse
 
 final class Completer(expression: String, isLineNullable: Boolean = false)
     extends Stoppage.Handler {
-  var response: CompletionsResponse = _
+  var response: CompletionsResponse = scala.compiletime.uninitialized
 
   override def apply(stoppage: Stoppage): DebugStep = {
     val frameId = stoppage.frame.info.getId

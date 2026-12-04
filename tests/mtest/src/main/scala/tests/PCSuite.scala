@@ -34,7 +34,7 @@ trait PCSuite {
     Repository.defaults().asScala.toSeq
 
   protected def createFetch(): Fetch =
-    Fetch.create().withRepositories(allRepos: _*)
+    Fetch.create().withRepositories(allRepos*)
 
   protected def indexJdkSources(): Unit = JdkSources() match {
     case Right(jdk) =>

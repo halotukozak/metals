@@ -74,9 +74,9 @@ abstract class BaseLspSuite(
     ExecutionContext.fromExecutorService(Executors.newCachedThreadPool())
   private val sh = Executors.newSingleThreadScheduledExecutor()
   def bspGlobalDirectories: List[AbsolutePath] = Nil
-  var server: TestingServer = _
-  var client: TestingClient = _
-  var workspace: AbsolutePath = _
+  var server: TestingServer = scala.compiletime.uninitialized
+  var client: TestingClient = scala.compiletime.uninitialized
+  var workspace: AbsolutePath = scala.compiletime.uninitialized
   var onStartCompilation: () => Unit = () => ()
   def clientName: String = "Visual Studio Code"
 

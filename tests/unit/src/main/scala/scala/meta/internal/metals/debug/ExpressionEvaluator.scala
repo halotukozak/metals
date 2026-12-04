@@ -8,7 +8,7 @@ import scala.meta.internal.metals.debug.DebugStep.Evaluate
 import org.eclipse.lsp4j.debug.EvaluateResponse
 
 final class ExpressionEvaluator(expression: String) extends Stoppage.Handler {
-  var response: EvaluateResponse = _
+  var response: EvaluateResponse = scala.compiletime.uninitialized
 
   override def apply(stoppage: Stoppage): DebugStep = {
     val frameId = stoppage.frame.info.getId

@@ -77,7 +77,7 @@ object Bill {
 
     private var sleepBeforePingResponse: Option[Duration] = None
     val languages: util.List[String] = Collections.singletonList("scala")
-    var client: BuildClient = _
+    var client: BuildClient = scala.compiletime.uninitialized
     def onConnectWithClient(server: BuildClient): Unit =
       client = server
     var workspace: Path = Paths.get(".").toAbsolutePath.normalize()

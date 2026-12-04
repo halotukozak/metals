@@ -145,7 +145,8 @@ class WorkDoneProgress(
 
   private val taskMap = new ConcurrentHashMap[Token, Task]()
 
-  private var scheduledFuture: ScheduledFuture[?] = _
+  private var scheduledFuture: ScheduledFuture[?] =
+    scala.compiletime.uninitialized
 
   private class WorkDoneProgressBar(
       val params: ProgressBars.StartProgressBarParams,
