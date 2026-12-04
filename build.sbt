@@ -1295,6 +1295,7 @@ lazy val docs = project
     publish / skip := true,
     moduleName := "metals-docs",
     scala3With213Mtags,
+    scala213OnlyScalafix,
     mdoc := (Compile / run).evaluated,
     dependencyOverrides += "org.scalameta" %% "metaconfig-core" % "0.18.8",
     buildInfoPackage := "docs",
