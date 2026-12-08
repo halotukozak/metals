@@ -4,7 +4,6 @@ import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 
 import scala.meta.*
-import scala.meta.Term
 import scala.meta.internal.metals.MetalsEnrichments.*
 import scala.meta.internal.parsing.Trees
 import scala.meta.pc.CancelToken
