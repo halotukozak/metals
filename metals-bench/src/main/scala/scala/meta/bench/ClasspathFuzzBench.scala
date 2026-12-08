@@ -1,8 +1,9 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
+
+import scala.compiletime.uninitialized
 
 import scala.meta.internal.metals.RecursivelyDelete
 import scala.meta.internal.metals.WorkspaceSymbolProvider

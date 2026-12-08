@@ -1,6 +1,5 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.io.StringWriter
 import java.net.URI
 import java.nio.charset.StandardCharsets
@@ -14,6 +13,7 @@ import javax.tools.StandardJavaFileManager
 import javax.tools.ToolProvider
 
 import scala.collection.mutable.ArrayBuffer
+import scala.compiletime.uninitialized
 import scala.util.Using
 
 import scala.meta.inputs.Input

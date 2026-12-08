@@ -1,7 +1,8 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.util.concurrent.TimeUnit
+
+import scala.compiletime.uninitialized
 
 import org.eclipse.lsp4j.SignatureHelp
 import org.openjdk.jmh.annotations.Benchmark

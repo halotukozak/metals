@@ -31,7 +31,7 @@ class JavacMtagsExpectSuite(assertCompat: Boolean)
           includeMembers = true,
           includeFuzzyReferences = true,
           includeUniqueFuzzyReferences = false,
-        )(EmptyReportContext)
+        )(using EmptyReportContext)
 
         val sdoc = indexer.index()
         val mdoc = Semanticdb.TextDocument.parseFrom(sdoc.toByteArray)
@@ -52,7 +52,7 @@ class JavacMtagsExpectSuite(assertCompat: Boolean)
       includeMembers = true,
       includeFuzzyReferences = true,
       includeUniqueFuzzyReferences = false,
-    )(EmptyReportContext)
+    )(using EmptyReportContext)
     val mtagsNewDoc = mtagsNew.index()
     val mtagsNewDocClean = mtagsNewDoc.copy(
       symbols = Nil,

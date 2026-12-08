@@ -1,8 +1,9 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
+
+import scala.compiletime.uninitialized
 
 import scala.meta.internal.metals.ClasspathSearch
 import scala.meta.internal.metals.ExcludedPackagesHandler

@@ -1,11 +1,11 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
+import scala.compiletime.uninitialized
 import scala.concurrent.ExecutionContext
 import scala.jdk.CollectionConverters._
 

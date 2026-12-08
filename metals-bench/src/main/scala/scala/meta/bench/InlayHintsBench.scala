@@ -1,9 +1,10 @@
 package scala.meta.bench
 
-import scala.compiletime.uninitialized
 import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
+
+import scala.compiletime.uninitialized
 
 import scala.meta.internal.io.FileIO
 import scala.meta.internal.metals.CompilerInlayHintsParams
