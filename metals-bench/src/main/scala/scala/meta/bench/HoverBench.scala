@@ -35,10 +35,10 @@ class HoverBench extends PcBenchmark {
   }
 
   @Param(Array("scopeOpen"))
-  var currentRequest: String = _
+  var currentRequest: String = uninitialized
 
   @Param(Array("3.3.1", "2.13.12"))
-  var scalaVersion: String = _
+  var scalaVersion: String = uninitialized
 
   @Benchmark
   @BenchmarkMode(Array(Mode.SingleShotTime))

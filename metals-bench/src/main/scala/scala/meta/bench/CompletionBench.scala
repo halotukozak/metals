@@ -73,10 +73,10 @@ class CompletionBench extends PcBenchmark {
 
   // to test different scenarios use the values from completionRequests
   @Param(Array("scopeOpen"))
-  var currentCompletionRequest: String = _
+  var currentCompletionRequest: String = uninitialized
 
   @Param(Array("3.3.1", "2.13.12"))
-  var scalaVersion: String = _
+  var scalaVersion: String = uninitialized
 
   @Benchmark
   @BenchmarkMode(Array(Mode.SingleShotTime))

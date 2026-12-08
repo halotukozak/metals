@@ -69,10 +69,10 @@ class SemanticTokensBench extends PcBenchmark {
   @Param(
     Array("A.scala", "ClusterDaemon.scala", "Typers.scala", "Exprs.scala")
   )
-  var currentHighlightRequest: String = _
+  var currentHighlightRequest: String = uninitialized
 
   @Param(Array("3.3.1", "2.13.12"))
-  var scalaVersion: String = _
+  var scalaVersion: String = uninitialized
 
   @Benchmark
   @BenchmarkMode(Array(Mode.SingleShotTime))
