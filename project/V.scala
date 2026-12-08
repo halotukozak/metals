@@ -7,7 +7,7 @@ object V {
 
   val scala213 = "2.13.18"
 
-  val scala3 = "3.4.3"
+  val scala3 = "3.5.2"
 
   val scala3ForSBT2 = "3.8.4"
 
