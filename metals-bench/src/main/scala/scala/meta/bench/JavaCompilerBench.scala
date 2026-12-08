@@ -1,5 +1,6 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.io.StringWriter
 import java.net.URI
 import java.nio.charset.StandardCharsets
@@ -41,7 +42,7 @@ class JavaCompilerBench {
   val COMPILER: JavaCompiler = ToolProvider.getSystemJavaCompiler()
   val fileManager: StandardJavaFileManager =
     COMPILER.getStandardFileManager(null, null, null)
-  var library: Library = _
+  var library: Library = uninitialized
   val tmp: AbsolutePath = AbsolutePath(
     Files.createTempDirectory("metals-header-compiler")
   )
@@ -87,7 +88,7 @@ class JavaCompilerBench {
       .map(i => SourceJavaFileObject.make(i.text, URI.create(i.path.toString)))
       .asJava
     val noopDiagnosticListener = new DiagnosticListener[JavaFileObject] {
-      override def report(diagnostic: Diagnostic[_ <: JavaFileObject]): Unit = {
+      override def report(diagnostic: Diagnostic[? <: JavaFileObject]): Unit = {
         // noop
       }
     }

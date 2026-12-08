@@ -1,5 +1,6 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 
@@ -24,8 +25,8 @@ import tests.TestingWorkspaceSymbolProvider
 
 @State(Scope.Benchmark)
 class ClasspathFuzzBench {
-  var symbols: WorkspaceSymbolProvider = _
-  var tmp: AbsolutePath = _
+  var symbols: WorkspaceSymbolProvider = uninitialized
+  var tmp: AbsolutePath = uninitialized
 
   @Setup(Level.Trial)
   def setup(): Unit = {
@@ -41,7 +42,7 @@ class ClasspathFuzzBench {
   }
 
   @Param(Array("InputStream", "Str", "Like", "M.E", "File", "Files"))
-  var query: String = _
+  var query: String = uninitialized
   @Benchmark
   @BenchmarkMode(Array(Mode.SingleShotTime))
   @OutputTimeUnit(TimeUnit.MILLISECONDS)

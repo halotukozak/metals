@@ -1,5 +1,6 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.util.concurrent.TimeUnit
 
 import scala.meta.dialects
@@ -19,7 +20,7 @@ import tests.TestingWorkspaceSymbolProvider
 
 @State(Scope.Benchmark)
 class WorkspaceFuzzBench {
-  var symbols: WorkspaceSymbolProvider = _
+  var symbols: WorkspaceSymbolProvider = uninitialized
 
   @Setup
   def setup(): Unit = {
@@ -31,7 +32,7 @@ class WorkspaceFuzzBench {
     Array("FSM", "Actor", "Actor(", "FSMFB", "ActRef", "actorref", "actorrefs",
       "fsmbuilder", "fsmfunctionbuilder", "abcdefghijklmnopqrstabcdefghijkl")
   )
-  var query: String = _
+  var query: String = uninitialized
 
   @Benchmark
   @BenchmarkMode(Array(Mode.SingleShotTime))

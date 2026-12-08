@@ -1,5 +1,6 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
@@ -18,7 +19,7 @@ import tests.Library
 
 @State(Scope.Benchmark)
 class ClasspathIndexingBench {
-  var classpath: Seq[Path] = _
+  var classpath: Seq[Path] = uninitialized
 
   @Setup
   def setup(): Unit = {

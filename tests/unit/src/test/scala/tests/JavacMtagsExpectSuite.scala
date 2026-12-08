@@ -9,8 +9,6 @@ import scala.meta.internal.mtags.SemanticdbPrinter
 import scala.meta.internal.mtags.SemanticdbRanges.*
 import scala.meta.internal.semanticdb as s
 
-import tests.InputFile
-
 class JavacMtagsExpectSuite(assertCompat: Boolean)
     extends DirectoryExpectSuite("mtags-javac") {
   def this() = this(true)

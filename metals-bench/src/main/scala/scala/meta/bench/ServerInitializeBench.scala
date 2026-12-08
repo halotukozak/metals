@@ -1,5 +1,6 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -32,10 +33,10 @@ class ServerInitializeBench {
 
   // Replace with path to local directory that you want to benchmark.
   @Param(Array("/Users/olafurpg/dev/prisma/server"))
-  var workspace: String = _
+  var workspace: String = uninitialized
 
-  var ex: ExecutorService = _
-  var sh: ScheduledExecutorService = _
+  var ex: ExecutorService = uninitialized
+  var sh: ScheduledExecutorService = uninitialized
 
   @Setup
   def setup(): Unit = {

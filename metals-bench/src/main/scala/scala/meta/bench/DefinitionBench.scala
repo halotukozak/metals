@@ -1,9 +1,8 @@
 package scala.meta.bench
 
+import scala.compiletime.uninitialized
 import java.util.concurrent.TimeUnit
 
-import scala.meta.bench.PcBenchmark
-import scala.meta.bench.SourceRequest
 import scala.meta.pc.DefinitionResult
 
 import org.openjdk.jmh.annotations.Benchmark
