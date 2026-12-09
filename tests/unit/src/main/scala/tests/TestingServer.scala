@@ -673,7 +673,7 @@ final case class TestingServer(
           field.setAccessible(true)
           field.getName -> field.get(initializationOptions)
         }
-        .collect {
+        .collect[(String, Any)] {
           case (key, Some(value: Boolean)) => key -> value
           case (key, Some(value)) => key -> value.toString
         }
@@ -1308,6 +1308,7 @@ final case class TestingServer(
             val error = s"Could not fetch any code lenses in $maxRetries tries"
             codeLenses.tryFailure(new NoSuchElementException(error))
           }
+          ()
         }
     }
 
