@@ -2,7 +2,6 @@ package scala.meta.internal.metals.debug
 
 import java.net.URI
 
-
 import scala.meta.internal.io.FileIO
 import scala.meta.internal.metals.BuildTargets
 import scala.meta.internal.metals.Directories
