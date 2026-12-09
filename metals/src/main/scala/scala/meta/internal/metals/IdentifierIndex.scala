@@ -61,7 +61,7 @@ class IdentifierIndex {
     def indexJava() = {
       try {
         val scanner = JavaTokens.tokenize(Input.String(text))
-        scanner.toOption.toList.flatten.foreach {
+        scanner.toOption.toList.flatten.foreach[Unit] {
           // the JDT scanner still returns the ITerminalSymbols token ids
           case ident
               if ident.id == (ITerminalSymbols.TokenNameIdentifier: @nowarn(

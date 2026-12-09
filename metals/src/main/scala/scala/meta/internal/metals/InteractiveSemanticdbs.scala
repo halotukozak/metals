@@ -145,7 +145,7 @@ final class InteractiveSemanticdbs(
       buildTarget = buildTargets.inverseSources(source)
     } {
       if (source.isWorksheet) {
-        tables.worksheetSources.setWorksheet(destination, source)
+        tables.worksheetSources.setWorksheet(destination, source): Unit
       } else {
         buildTarget.foreach { target =>
           tables.dependencySources.setBuildTarget(destination, target)

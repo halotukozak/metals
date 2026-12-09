@@ -1863,7 +1863,7 @@ class Compilers(
       )
     }
 
-    created.getOrElse {
+    if (created.isEmpty) {
       jworksheetsCache.put(
         path, {
           val scalaVersion =

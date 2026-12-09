@@ -246,7 +246,7 @@ final class TestDebugger(
         }
     } yield onStoppage(Stoppage(frame, cause))
 
-    nextStep.onComplete {
+    nextStep.onComplete[Any] {
       case Failure(error) =>
         fail(error)
       case Success(step) =>

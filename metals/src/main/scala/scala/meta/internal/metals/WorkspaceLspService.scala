@@ -1848,7 +1848,7 @@ class WorkspaceLspService(
               val restOfProjects = bloopProjects.tail.map { (folder, _) =>
                 folder.connect(CreateSession(shutdownBuildServer = false))
               }
-              Future.sequence(restOfProjects)
+              Future.sequence(restOfProjects).ignoreValue
           }
         }
         val restartBspServers = states
@@ -1856,7 +1856,9 @@ class WorkspaceLspService(
             !state.didResetBloop
           }
           .collect { case (folder, _) =>
-            folder.connect(CreateSession(shutdownBuildServer = true))
+            folder
+              .connect(CreateSession(shutdownBuildServer = true))
+              .ignoreValue
           }
         Future.sequence(reconnectedOtherBloopProjects +: restartBspServers)
       }

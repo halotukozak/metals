@@ -222,7 +222,10 @@ abstract class MetalsLspService(
 
   def containsJar(path: AbsolutePath): Boolean = {
     buildTargets.inverseSources(path).nonEmpty ||
-    mbtBuild.getDependencyModules().asScala.exists(_.jarPath.contains(path))
+    mbtBuild
+      .getDependencyModules()
+      .asScala
+      .exists(_.jarPath.contains(path.toNIO))
   }
 
   val fileChanges: FileChanges =
@@ -1026,7 +1029,7 @@ abstract class MetalsLspService(
         def load(): Future[Unit] = {
           Future
             .sequence(
-              List(
+              List[Future[Any]](
                 compilations.compileFile(path, assumeDidNotChange = true),
                 compilers.load(List(path)),
                 parser,
@@ -1328,7 +1331,7 @@ abstract class MetalsLspService(
       }
     Future
       .sequence(
-        List(
+        List[Future[Any]](
           Future(indexer.reindexWorkspaceSources(paths).job).flatten,
 
           // under testing, this future is never completed. instead of hanging,
@@ -2029,7 +2032,7 @@ abstract class MetalsLspService(
   ): CompletableFuture[Object] = {
     worksheetProvider
       .copyWorksheetOutput(worksheetPath)
-      .map { output =>
+      .map[Any] { output =>
         if (output.nonEmpty) {
           output
         } else {

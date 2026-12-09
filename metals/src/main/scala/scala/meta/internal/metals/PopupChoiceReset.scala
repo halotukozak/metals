@@ -21,7 +21,7 @@ class PopupChoiceReset(
   import PopupChoiceReset.*
 
   def reset(value: String)(implicit ec: ExecutionContext): Future[Unit] = {
-    val result = if (value == BuildTool || value == All) {
+    val result: Future[Any] = if (value == BuildTool || value == All) {
       scribe.info("Resetting build tool selection.")
       tables.buildTool.reset()
       slowConnect().ignoreValue

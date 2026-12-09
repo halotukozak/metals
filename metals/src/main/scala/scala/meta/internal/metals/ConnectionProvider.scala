@@ -763,7 +763,7 @@ class ConnectionProvider(
               defaultTo = () => { IncompatibleBloopVersion.dismissForever },
             )
             .asScala
-            .foreach {
+            .foreach[Unit] {
               case action if action == IncompatibleBloopVersion.shutdown =>
                 connect(new CreateSession(true), progress)
               case action
@@ -987,7 +987,7 @@ class ConnectionProvider(
                           },
                         )
                         .asScala
-                        .foreach {
+                        .foreach[Unit] {
                           case Messages.ImportProjectFailedSuggestBspSwitch.switchBsp =>
                             switchBspServer()
                           case _ => Interruptable.successful(BuildChange.Failed)

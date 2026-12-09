@@ -443,7 +443,7 @@ final class BuildTargetClasses(
       symbolInfo: SymbolInformation,
       testClasses: scala.collection.mutable.ListBuffer[(String, TestSymbolInfo)],
   ): Unit = {
-    symbolInfo.annotations.foreach { annotation =>
+    symbolInfo.annotations.foreach[Unit] { annotation =>
       annotation.tpe match {
         case TypeRef(_, annotationSymbol, _) =>
           TestFrameworkDetector.fromSymbol(annotationSymbol) match {
@@ -989,7 +989,7 @@ final class BuildTargetClasses(
       textDocument: TextDocument
   ): List[(String, b.ScalaMainClass)] = {
     val result = mutable.LinkedHashMap.empty[String, b.ScalaMainClass]
-    textDocument.symbols.foreach { info =>
+    textDocument.symbols.foreach[Unit] { info =>
       val symbol = info.symbol
       if (isJavaMainMethod(info, textDocument)) {
         val classSymbol = symbol.stripSuffix("#main().")

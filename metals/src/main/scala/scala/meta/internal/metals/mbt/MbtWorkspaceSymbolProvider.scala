@@ -450,7 +450,7 @@ class MbtWorkspaceSymbolProvider(
       toIndex.length,
       backgroundJobs = Future
         .sequence(
-          Seq(
+          Seq[Future[Any]](
             Future {
               // We intentionally exclude `git status` from the metrics because this command
               // can take a very long time to run in large repos and it's not something we
@@ -757,6 +757,7 @@ class MbtWorkspaceSymbolProvider(
             )
           }
         }
+        ()
       }
       if (fileCandidates.nonEmpty) {
         fileCandidates.foreach(candidates.add)
@@ -961,7 +962,7 @@ class MbtWorkspaceSymbolProvider(
       params: MbtPossibleReferencesParams
   ): Set[AbsolutePath] = {
     val queries = HashSet.empty[String]
-    params.implementations.foreach { symbol =>
+    params.implementations.foreach[Unit] { symbol =>
       val sym = Symbol(symbol)
       if (sym.isMethod) {
         queries += s"${sym.displayName}():"
@@ -1194,7 +1195,7 @@ class MbtWorkspaceSymbolProvider(
     )
     tmp.toFile.deleteOnExit()
     Using(bufferedOutputStream) { out =>
-      documents.foreach { (path, doc) =>
+      documents.foreach[Unit] { (path, doc) =>
         if (!path.exists) {
           this.documents.remove(path)
         } else {
@@ -1256,7 +1257,7 @@ class MbtWorkspaceSymbolProvider(
             doc.getSemanticdbPackageList().asScala.toList,
             path,
           )
-          result.put(path, IndexedDocument.fromProto(path, doc))
+          result.update(path, IndexedDocument.fromProto(path, doc))
         } catch {
           case NonFatal(e) =>
             scribe.error(s"Error reading index file ${doc.getUri()}", e)
