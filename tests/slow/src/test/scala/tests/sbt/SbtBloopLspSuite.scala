@@ -60,7 +60,7 @@ class SbtBloopLspSuite
             |name := sys.env("MY_ENV_VAR")
             |""".stripMargin,
         expectError = true,
-      ).recover {
+      ).recover[Any] {
         case t: java.util.NoSuchElementException =>
           assert(t.getMessage.contains("key not found: MY_ENV_VAR"))
         case t => fail(s"Expected NoSuchElementException but got $t")

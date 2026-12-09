@@ -62,7 +62,7 @@ class BuildTargetInfo(buildTargets: BuildTargets) {
       if (dependentTargets.nonEmpty)
         output ++= getSection("Dependent Targets", dependentTargets)
     })
-    javaInfo.foreach(info => {
+    javaInfo.foreach[Unit](info => {
       output += ""
       output += "Javac Options"
       output += "  compile - https://docs.oracle.com/en/java/javase/17/docs/specs/man/javac.html#options"

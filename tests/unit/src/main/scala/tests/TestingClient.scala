@@ -335,7 +335,7 @@ class TestingClient(workspace: AbsolutePath, val buffers: Buffers)
       params: RegistrationParams
   ): CompletableFuture[Void] =
     CompletableFutures.computeAsync { _ =>
-      params.getRegistrations.asScala.foreach { registration =>
+      params.getRegistrations.asScala.foreach[Unit] { registration =>
         registration.getMethod match {
           case "workspace/didChangeWatchedFiles" =>
             registration.getRegisterOptions match {

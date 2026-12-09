@@ -578,7 +578,7 @@ class MbtReferenceProvider(
               new l.ProgressParams(token, JEither.forRight(location))
             )
           case None =>
-            x += location
+            x.append(location): Unit
         }
       }
     }
@@ -831,7 +831,7 @@ class MbtReferenceProvider(
               cache.put(path, docAdjusted)
               saveToDisk(path, docAdjusted)
             case _ =>
-              needCompiler += path
+              needCompiler.append(path): Unit
           }
         }
         if (needCompiler.isEmpty) {

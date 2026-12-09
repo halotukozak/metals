@@ -55,7 +55,7 @@ class FindTextInDependencyJars(
             buildTargets.allWorkspaceJars.map((_, false)) ++
               buildTargets.allSourceJars.map((_, true))
 
-          allJars.foreach { (classpathEntry, isSourceJar) =>
+          allJars.foreach[Unit] { (classpathEntry, isSourceJar) =>
             try {
               val locations: List[Location] =
                 if (

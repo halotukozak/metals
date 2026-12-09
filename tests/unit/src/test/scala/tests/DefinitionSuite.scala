@@ -70,7 +70,7 @@ abstract class DefinitionSuiteBase(
           val input = file.input
           val tokens = dialect(input).tokenize.get
           val sb = new StringBuilder
-          tokens.foreach(token => {
+          tokens.foreach[Unit](token => {
             sb.append(token.syntax)
             val semanticdbPath = classpath.getSemanticdbPath(file.file)
             val textDocument = classpath.textDocument(file.file).get

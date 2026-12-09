@@ -109,7 +109,7 @@ object ProtoDiagnosticScanner {
           pathStr.endsWith(importPath.replace("/", java.io.File.separator))
         }.orNull
         println(
-          s"  Import lookup: '$importPath' -> ${Option(result).getOrElse("NOT FOUND")}"
+          s"  Import lookup: '$importPath' -> ${Option(result).map(_.toString).getOrElse("NOT FOUND")}"
         )
         result
       }
@@ -187,7 +187,7 @@ object ProtoDiagnosticScanner {
     val diagnostics = mutable.ListBuffer[Diagnostic]()
     var scanned = 0
 
-    protoFiles.foreach { protoFile =>
+    protoFiles.foreach[Unit] { protoFile =>
       scanned += 1
       if (scanned % 100 == 0) {
         println(s"Scanned $scanned / ${protoFiles.size} files...")

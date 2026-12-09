@@ -95,10 +95,13 @@ final class ConfiguredLanguageClient(
           requestParams.setMessage(logMessage)
           requestParams.setType(level)
           requestParams.setActions(List(action).asJava)
-          underlying.showMessageRequest(requestParams).asScala.map {
+          underlying.showMessageRequest(requestParams).asScala.map[Any] {
             case `action` =>
               val execCommandParams =
-                new ExecuteCommandParams(params.command, List.empty.asJava)
+                new ExecuteCommandParams(
+                  params.command,
+                  List.empty[Object].asJava,
+                )
               service match {
                 case Some(service)
                     if ServerCommands.allIds.contains(params.command) =>

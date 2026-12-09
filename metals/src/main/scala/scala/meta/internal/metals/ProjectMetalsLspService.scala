@@ -532,7 +532,7 @@ class ProjectMetalsLspService(
                   .slowConnectToBuildServer(forceImport = false, progress)
                   .ignoreValue,
             )
-          else Future.successful(BuildChange.None)
+          else Future.unit
         }
     }.ignoreValue
     maybeBuildChange.getOrElse(Future.unit)
@@ -572,7 +572,7 @@ class ProjectMetalsLspService(
             else
               buildToolProvider.buildTool
                 .map { case bt: BuildServerProvider =>
-                  connect(GenerateBspConfigAndConnect(bt, true))
+                  connect(GenerateBspConfigAndConnect(bt, true)).ignoreValue
                 }
                 .getOrElse(Future.unit)
           case Messages.ProjectJavaHomeUpdate.notNow =>

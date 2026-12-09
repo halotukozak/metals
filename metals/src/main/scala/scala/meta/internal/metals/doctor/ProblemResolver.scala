@@ -62,7 +62,7 @@ class ProblemResolver(
     for {
       target <- scalaTargets
       issue <- findProblem(target)
-    } yield {
+    } {
       issue match {
         case UnsupportedScalaVersion(version) => unsupportedVersions += version
         case DeprecatedScalaVersion(version) => deprecatedVersions += version
@@ -77,6 +77,7 @@ class ProblemResolver(
         case MissingJdkSources(_) => misconfiguredProjects += 1
         case _ =>
       }
+      ()
     }
 
     val javaIssues = for {

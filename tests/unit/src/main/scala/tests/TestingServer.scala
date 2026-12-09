@@ -671,7 +671,7 @@ final case class TestingServer(
           field.setAccessible(true)
           field.getName -> field.get(initializationOptions)
         }
-        .collect {
+        .collect[(String, Any)] {
           case (key, Some(value: Boolean)) => key -> value
           case (key, Some(value)) => key -> value.toString
         }
@@ -1294,9 +1294,7 @@ final case class TestingServer(
     val handler = { (refreshCount: Int) =>
       scribe.info(s"Refreshing model for $filename")
       if (refreshCount > 0)
-        for {
-          lenses <- getLenses
-        } {
+        getLenses.foreach[Unit] { lenses =>
           if (lenses.size >= minExpectedLenses)
             codeLenses.trySuccess(lenses.toList)
           else if (retries > 0) {
@@ -2216,7 +2214,7 @@ final case class TestingServer(
     val identifier = path.toTextDocumentIdentifier
     val occurrences = ListBuffer.empty[s.SymbolOccurrence]
     var last = List[String]()
-    input.value.safeTokenize.get.foreach {
+    input.value.safeTokenize.get.foreach[Unit] {
       case token: m.tokens.Token.Ident =>
         val params = token.toPositionParams(identifier)
         // Scala 3 doesn't count ` as part of the word which is the same as most editors

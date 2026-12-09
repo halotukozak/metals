@@ -141,7 +141,7 @@ final class TestSuitesProvider(
     )
 
   override def onChange(docs: TextDocuments, file: AbsolutePath): Unit =
-    docs.documents.headOption.foreach {
+    docs.documents.headOption.foreach[Unit] {
       case doc if isExplorerEnabled => updateTestCases((file, doc))
       case _ => ()
     }

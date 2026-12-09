@@ -60,7 +60,7 @@ class IdentifierIndex {
     def indexJava() = {
       try {
         val scanner = JavaTokens.tokenize(Input.String(text))
-        scanner.toOption.toList.flatten.foreach {
+        scanner.toOption.toList.flatten.foreach[Unit] {
           case ident if ident.id == ITerminalSymbols.TokenNameIdentifier =>
             identifiers += ident.text
           case _ =>

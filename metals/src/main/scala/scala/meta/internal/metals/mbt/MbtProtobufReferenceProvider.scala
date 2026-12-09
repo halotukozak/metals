@@ -427,7 +427,7 @@ final class MbtProtobufReferenceProvider(
       }
 
       def addLocation(symbol: String, location: l.Location): Unit = {
-        referenceResults.get(symbol).foreach { locations =>
+        referenceResults.get(symbol).foreach[Unit] { locations =>
           token match {
             case Some(token) =>
               languageClient.notifyProgress(

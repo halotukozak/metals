@@ -108,7 +108,7 @@ object DownloadDependencies {
     )
     val ivyDirectory = AbsolutePath(Paths.get(URI.create(ivyDirectoryPath)))
     println(s"Copying artifacts to ${destinationPath}")
-    distinctFiles.foreach { p =>
+    distinctFiles.foreach[Unit] { p =>
       val relative =
         if (p.startsWith(coursierCacheLocation.toNIO))
           AbsolutePath(p).toRelative(coursierCacheLocation)

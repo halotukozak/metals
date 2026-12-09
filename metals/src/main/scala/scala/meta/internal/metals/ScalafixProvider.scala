@@ -747,7 +747,7 @@ case class ScalafixProvider(
               },
             )
             .asScala
-            .map {
+            .map[Any] {
               case Messages.ScalafixConfig.adjustScalafix =>
                 try {
                   Files.write(

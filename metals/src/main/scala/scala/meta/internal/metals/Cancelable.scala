@@ -31,7 +31,7 @@ object Cancelable {
 
   def cancelAll(iterable: Iterable[Cancelable]): Unit = {
     val errors = ListBuffer.empty[Throwable]
-    iterable.foreach { cancelable =>
+    iterable.foreach[Unit] { cancelable =>
       try cancelable.cancel()
       catch { case ex if NonFatal(ex) => errors += ex }
     }

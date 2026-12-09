@@ -54,7 +54,7 @@ trait StdioMcpTestHelper extends WorkspaceHelper { self: munit.FunSuite =>
       .andThen { case _ =>
         client.cleanup()
       }
-      .andThen { case _ =>
+      .andThen[Any] { case _ =>
         try RecursivelyDelete(workspacePath)
         catch { case NonFatal(_) => }
       }

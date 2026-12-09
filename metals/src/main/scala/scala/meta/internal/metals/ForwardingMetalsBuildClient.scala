@@ -254,6 +254,7 @@ final class ForwardingMetalsBuildClient(
               )
             )
           }
+          ()
         }
       case _ =>
     }

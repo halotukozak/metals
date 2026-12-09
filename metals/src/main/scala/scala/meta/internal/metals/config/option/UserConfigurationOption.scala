@@ -244,7 +244,7 @@ final class ConfigContext private (
                   s"json error: values in '$key' should have value of type string but obtained $value"
                 )
               case Success(item) =>
-                parsed += item
+                parsed.addOne(item): Unit
             }
           }
           Some(parsed.result())
