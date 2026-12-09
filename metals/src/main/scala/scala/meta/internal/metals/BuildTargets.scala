@@ -5,7 +5,6 @@ import java.net.URLClassLoader
 import java.nio.file.Path
 import java.util as ju
 
-import scala.annotation.nowarn
 import scala.annotation.tailrec
 import scala.collection.mutable
 import scala.concurrent.ExecutionContext
@@ -473,13 +472,13 @@ final class BuildTargets private (
           names match {
             case Directories.dependenciesName :: jarName :: _ =>
               // match build target by source jar name
-              (sourceJarFile(jarName): @nowarn("cat=deprecation")).toList
+              sourceJarFile(jarName).toList
                 .flatMap(inverseDependencySource(_))
             case _ => Nil
           }
         case None =>
           // else it can be a source file inside a jar
-          val fromJar = (jarPath(source): @nowarn("cat=deprecation")).toList
+          val fromJar = jarPath(source).toList
             .flatMap { jar =>
               allBuildTargetIdsInternal.collect {
                 case pair @ (_, id)
@@ -513,7 +512,7 @@ final class BuildTargets private (
       .find(_.getId().getUri == name)
   }
 
-  @deprecated("Jar and source jar might not always be in the same directory")
+  // Jar and source jar might not always be in the same directory
   private def jarPath(source: AbsolutePath): Option[AbsolutePath] = {
     source.jarPath.map { sourceJarPath =>
       sourceJarPath.parent.resolve(
@@ -689,9 +688,7 @@ final class BuildTargets private (
     )
   }
 
-  @deprecated(
-    "This might return false positives since names of jars could repeat."
-  )
+  // This might return false positives since names of jars could repeat.
   def sourceJarFile(sourceJarName: String): Option[AbsolutePath] =
     data.fromOptions(_.sourceJarNameToJarFile.get(sourceJarName))
 
