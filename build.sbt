@@ -255,7 +255,7 @@ def lintingOptions(scalaVersion: String) = {
   crossSetting(
     scalaVersion,
     if213 = unused213 :: common,
-    if3 = unused3 :: Nil,
+    if3 = unused3 :: "-Winfer-union" :: Nil,
     if211 = List("-Ywarn-unused-import"),
   )
 }
