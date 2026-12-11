@@ -145,8 +145,7 @@ class MetalsBench {
   def scalaTokenize(): Unit = {
     scalaDependencySources.foreach { input =>
       val scanner = new LegacyScanner(input, Trees.defaultTokenizerDialect)
-      var i = 0
-      scanner.foreach(_ => i += 1)
+      scanner.foreach(_ => ())
     }
   }
 
