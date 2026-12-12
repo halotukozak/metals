@@ -956,6 +956,8 @@ lazy val input3 = project
     scalacOptions ~= { options =>
       options.filter(!_.contains("-Wunused"))
     },
+    // the fixtures are compared against expect files, so their syntax must not change
+    scalacOptions += "-Wconf:any:silent",
   )
   .disablePlugins(ScalafixPlugin)
 

@@ -155,8 +155,8 @@ abstract class BasePCSuite extends BaseSuite with PCSuite {
     val sources = Fetch
       .create()
       .withClassifiers(Set("sources").asJava)
-      .withDependencies(deps: _*)
-      .withRepositories(allRepos: _*)
+      .withDependencies(deps*)
+      .withRepositories(allRepos*)
       .fetch()
       .asScala
     sources.foreach { jar =>

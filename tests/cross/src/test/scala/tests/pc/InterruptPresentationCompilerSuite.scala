@@ -49,7 +49,7 @@ class InterruptPresentationCompilerSuite extends BasePCSuite {
   def check(
       name: String,
       original: String,
-      act: (PresentationCompiler, OffsetParams) => CompletableFuture[_]
+      act: (PresentationCompiler, OffsetParams) => CompletableFuture[?]
   )(implicit loc: Location): Unit = {
     test(name) {
       val (code, offset) = this.params(original, "A.scala")
