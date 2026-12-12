@@ -14,7 +14,7 @@ import coursier.version.VersionConstraint
 
 class JarSourcesProviderSuite extends BaseSuite {
 
-  private implicit val ctx: ExecutionContext = this.munitExecutionContext
+  private given ctx: ExecutionContext = this.munitExecutionContext
 
   test("download-deps") {
     for {
@@ -58,6 +58,19 @@ class JarSourcesProviderSuite extends BaseSuite {
       )
       _ = sources.foreach(sources => assert(sources.nonEmpty))
     } yield ()
+  }
+
+  test("download-non-transitive") {
+    for {
+      sources <- JarSourcesProvider.fetchDependencySources(sbtDap)
+    } yield {
+      val names = sources.map(_.getFileName().toString())
+      assert(names.nonEmpty)
+      assert(
+        names.forall(_.startsWith("sbt-debug-adapter")),
+        s"Expected only sbt-debug-adapter artifacts, got: ${names.mkString(", ")}",
+      )
+    }
   }
 
 }
