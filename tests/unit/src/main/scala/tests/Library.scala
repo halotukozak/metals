@@ -108,7 +108,7 @@ object Library {
     List(allScala2Library)
   }
   def allScala2Library: Library = {
-    import mtags.BuildInfo.scalaCompilerVersion
+    import tests.BuildInfoVersions.scalaVersion as scalaCompilerVersion
 
     val dependencies = List(
       Dependency.of("com.lihaoyi", "acyclic_2.12", "0.1.8"),

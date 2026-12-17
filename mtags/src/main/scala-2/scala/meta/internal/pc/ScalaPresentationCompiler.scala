@@ -22,6 +22,7 @@ import scala.concurrent.ExecutionContextExecutor
 import scala.concurrent.Future
 import scala.reflect.internal.FatalError
 import scala.reflect.io.VirtualDirectory
+import scala.tools.nsc.LogicalPackageCollector
 import scala.tools.nsc.ParsedLogicalPackage
 import scala.tools.nsc.Settings
 import scala.tools.nsc.interactive.ShutdownReq
@@ -37,6 +38,7 @@ import scala.meta.internal.metals.SimpleTimer
 import scala.meta.internal.mtags.BuildInfo
 import scala.meta.internal.mtags.MD5
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.internal.{semanticdb => s}
 import scala.meta.pc.AutoImportsResult
 import scala.meta.pc.CodeActionId
@@ -976,7 +978,7 @@ case class ScalaPresentationCompiler(
             missingFromIndex.mkString(File.pathSeparator)
           augmentSettings.bootclasspath.value = settings.bootclasspath.value
           val augmentedPackages =
-            ParsedLogicalPackage.collectLogicalPackages(augmentSettings)
+            LogicalPackageCollector.collectLogicalPackages(augmentSettings)
           rootPkg.mergeWith(augmentedPackages)
         }
 

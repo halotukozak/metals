@@ -12,6 +12,7 @@ import scala.meta.internal.metals.PcQueryContext
 import scala.meta.internal.mtags.BuildInfo
 import scala.meta.internal.mtags.CoursierComplete
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.internal.pc.IdentifierComparator
 import scala.meta.internal.pc.InterpolationSplice
 import scala.meta.internal.pc.MemberOrdering

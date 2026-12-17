@@ -10,7 +10,7 @@ import scala.meta.internal.metals.MetalsEnrichments.*
 import scala.meta.internal.metals.newScalaFile.NewFileTemplate
 import scala.meta.internal.mtags.Mtags
 import scala.meta.internal.parsing.Trees
-import scala.meta.internal.pc.Identifier
+import scala.meta.internal.mtags.KeywordWrapper
 import scala.meta.internal.semanticdb as s
 import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.XtensionSemanticdbSymbolInformation
@@ -870,7 +870,8 @@ class PackageProvider(
     }
   }
 
-  private def wrap(str: String): String = Identifier.backtickWrap(str)
+  private def wrap(str: String): String =
+    KeywordWrapper.Scala2.backtickWrap(str)
 
   private def workspaceEdit(
       path: AbsolutePath,

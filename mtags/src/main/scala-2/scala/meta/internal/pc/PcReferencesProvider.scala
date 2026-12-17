@@ -3,6 +3,7 @@ package scala.meta.internal.pc
 import scala.meta.internal.jdk.CollectionConverters._
 import scala.meta.internal.metals.CompilerOffsetParams
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.pc.OffsetParams
 import scala.meta.pc.ReferencesRequest
 import scala.meta.pc.VirtualFileParams

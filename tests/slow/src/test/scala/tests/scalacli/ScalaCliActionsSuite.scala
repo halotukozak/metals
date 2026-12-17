@@ -7,7 +7,7 @@ import scala.meta.internal.metals.codeactions.CreateNewSymbol
 import scala.meta.internal.metals.codeactions.ImportMissingSymbol
 import scala.meta.internal.metals.codeactions.ImportMissingSymbolQuickFix
 import scala.meta.internal.metals.codeactions.SourceOrganizeImports
-import scala.meta.internal.mtags.BuildInfo.scalaCompilerVersion
+import tests.BuildInfoVersions.scalaVersion as scalaCompilerVersion
 import scala.meta.internal.mtags.CoursierComplete
 
 class ScalaCliActionsSuite

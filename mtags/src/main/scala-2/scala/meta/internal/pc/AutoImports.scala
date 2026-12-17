@@ -3,6 +3,7 @@ package scala.meta.internal.pc
 import scala.reflect.internal.FatalError
 
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 
 trait AutoImports { this: MetalsGlobal =>
 

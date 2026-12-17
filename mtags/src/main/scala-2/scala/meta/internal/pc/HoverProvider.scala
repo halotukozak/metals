@@ -8,6 +8,7 @@ import scala.reflect.internal.{Flags => gf}
 import scala.meta.internal.metals.PcQueryContext
 import scala.meta.internal.metals.Report
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.pc.ContentType
 import scala.meta.pc.HoverSignature
 import scala.meta.pc.OffsetParams

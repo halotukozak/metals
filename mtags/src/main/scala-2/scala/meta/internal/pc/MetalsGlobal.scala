@@ -29,6 +29,7 @@ import scala.meta.XtensionSyntax
 import scala.meta.internal.jdk.CollectionConverters._
 import scala.meta.internal.mtags.Chars
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.internal.semanticdb.scalac.SemanticdbOps
 import scala.meta.pc.CompletionItemPriority
 import scala.meta.pc.ParentSymbols

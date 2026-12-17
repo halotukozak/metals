@@ -185,8 +185,8 @@ class ProtoDefinitionProvider(
       svc.rpcs().asScala.find(_.name() == ident).map(r => r: Proto)
     }
 
-    def searchInEnum(enum: EnumDecl): Option[Proto] = {
-      enum.values().asScala.find(_.name() == ident).map(v => v: Proto)
+    def searchInEnum(enumDecl: EnumDecl): Option[Proto] = {
+      enumDecl.values().asScala.find(_.name() == ident).map(v => v: Proto)
     }
 
     // Check top-level declarations

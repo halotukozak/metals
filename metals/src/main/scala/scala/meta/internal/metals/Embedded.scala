@@ -21,7 +21,6 @@ import scala.util.control.NonFatal
 
 import scala.meta.internal.builds.ShellRunner
 import scala.meta.internal.metals.MetalsEnrichments.*
-import scala.meta.internal.pc.ScalaPresentationCompiler
 import scala.meta.internal.semver.SemVer
 import scala.meta.internal.semver.SemVer.Version
 import scala.meta.internal.worksheets.MdocClassLoader
@@ -140,7 +139,7 @@ final class Embedded(
       if (mtags.isScala3PresentationCompiler) {
         "dotty.tools.pc.ScalaPresentationCompiler"
       } else {
-        classOf[ScalaPresentationCompiler].getName()
+        "scala.meta.internal.pc.ScalaPresentationCompiler"
       }
 
     serviceLoader(

@@ -124,7 +124,7 @@ object Bill {
     val target: BuildTarget = {
       val scalaTarget = new ScalaBuildTarget(
         "org.scala-lang",
-        mtags.BuildInfo.scalaCompilerVersion,
+        tests.BuildInfoVersions.scalaVersion,
         "2.12",
         ScalaPlatform.JVM,
         scalaJars,
@@ -237,7 +237,7 @@ object Bill {
       val scalaLib = Dependency.of(
         "org.scala-lang",
         "scala-library",
-        mtags.BuildInfo.scalaCompilerVersion,
+        tests.BuildInfoVersions.scalaVersion,
       )
 
       CompletableFuture.completedFuture {

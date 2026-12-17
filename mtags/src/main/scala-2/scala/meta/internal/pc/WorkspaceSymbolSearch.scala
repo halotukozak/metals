@@ -8,6 +8,7 @@ import scala.reflect.NameTransformer
 import scala.util.control.NonFatal
 
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.pc.PcSymbolKind
 import scala.meta.pc.PcSymbolProperty
 import scala.meta.pc.SymbolSearchVisitor

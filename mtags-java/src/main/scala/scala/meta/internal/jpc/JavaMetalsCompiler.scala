@@ -270,7 +270,7 @@ class JavaMetalsCompiler(
     if (originalEnd - originalStart == elementName.length()) {
       (originalStart, originalEnd)
     } else {
-      val declarationStart = leaf match {
+      val declarationStart: Long = leaf match {
         case mt: MethodTree if mt.getReturnType() != null =>
           sourcePositions.getEndPosition(root, mt.getReturnType())
         case vt: JCVariableDecl =>

@@ -2,6 +2,7 @@ package scala.meta.internal.pc
 
 import scala.meta.internal.metals.PcQueryContext
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.pc.OffsetParams
 import scala.meta.pc.RangeParams
 

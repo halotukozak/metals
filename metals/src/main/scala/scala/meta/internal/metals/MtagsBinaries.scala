@@ -2,8 +2,6 @@ package scala.meta.internal.metals
 
 import java.nio.file.Path
 
-import scala.meta.internal.mtags
-
 /**
  * Jars of a presentation compiler, loaded in their own classloader. That also
  * applies to [[MtagsBinaries.defaultScalaVersion]]: its compiler needs a Scala
@@ -16,5 +14,5 @@ final case class MtagsBinaries(
 )
 
 object MtagsBinaries {
-  val defaultScalaVersion: String = mtags.BuildInfo.scalaCompilerVersion
+  val defaultScalaVersion: String = BuildInfo.scala213
 }

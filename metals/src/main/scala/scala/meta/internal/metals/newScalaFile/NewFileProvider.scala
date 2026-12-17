@@ -22,7 +22,7 @@ import scala.meta.internal.metals.clients.language.MetalsLanguageClient
 import scala.meta.internal.metals.clients.language.MetalsQuickPickParams
 import scala.meta.internal.metals.newScalaFile.NewFileTypes.*
 import scala.meta.internal.parsing.Trees
-import scala.meta.internal.pc.Identifier
+import scala.meta.internal.mtags.KeywordWrapper
 import scala.meta.io.AbsolutePath
 
 import org.eclipse.lsp4j.MessageType
@@ -243,7 +243,8 @@ class NewFileProvider(
     val fileName = fileNameWithExtension(name, ext)
     val path = directory.resolve(fileName)
     // name can be "foo/Name" or "Foo.scala"; use path filename without ext for template
-    val className = Identifier.backtickWrap(path.filename.stripSuffix(ext))
+    val className =
+      KeywordWrapper.Scala2.backtickWrap(path.filename.stripSuffix(ext))
     val useBraceless = useBracelessSyntax(path)
     val template = kind match {
       case CaseClass => caseClassTemplate(className)

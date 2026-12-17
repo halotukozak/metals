@@ -101,8 +101,8 @@ class ProtoHoverProvider(
       svc.rpcs().asScala.find(_.name() == ident).map(r => r: Proto)
     }
 
-    def searchInEnum(enum: EnumDecl): Option[Proto] = {
-      enum.values().asScala.find(_.name() == ident).map(v => v: Proto)
+    def searchInEnum(enumDecl: EnumDecl): Option[Proto] = {
+      enumDecl.values().asScala.find(_.name() == ident).map(v => v: Proto)
     }
 
     // Check top-level declarations
@@ -136,8 +136,8 @@ class ProtoHoverProvider(
         Some(
           s"${modifier}${field.`type`().fullName()} ${field.name().value()} = ${field.number()}"
         )
-      case enum: EnumDecl =>
-        Some(s"enum ${enum.name().value()}")
+      case enumDecl: EnumDecl =>
+        Some(s"enum ${enumDecl.name().value()}")
       case value: EnumValueDecl =>
         Some(s"${value.name().value()} = ${value.number()}")
       case svc: ServiceDecl =>

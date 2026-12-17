@@ -269,10 +269,10 @@ class NodeAtOffsetFinder(offset: Int) {
     typeRef.parts().forEach(p => checkNode(p))
   }
 
-  private def visitEnum(enum: EnumDecl): Unit = {
-    checkNode(enum)
-    checkNode(enum.name())
-    enum.values().forEach(v => visitEnumValue(v))
+  private def visitEnum(enumDecl: EnumDecl): Unit = {
+    checkNode(enumDecl)
+    checkNode(enumDecl.name())
+    enumDecl.values().forEach(v => visitEnumValue(v))
   }
 
   private def visitEnumValue(value: EnumValueDecl): Unit = {

@@ -165,7 +165,11 @@ def configureMtagsScalaVersionDynamically(
   val scalaVersionSettings =
     List(
       mtagsShared / scalaVersion := scalaV,
+      mtagsShared213 / scalaVersion := scalaV,
+      mtagsCore / scalaVersion := scalaV,
+      mtagsCore213 / scalaVersion := scalaV,
       mtest / scalaVersion := scalaV,
+      mtest213 / scalaVersion := scalaV,
       mtags / scalaVersion := scalaV,
       cross / scalaVersion := scalaV,
     )
@@ -404,7 +408,7 @@ lazy val jsemanticdb = project
 
 lazy val mtagsShared = project
   .in(file("mtags-shared"))
-  .settings(sharedSettings, onScala213)
+  .settings(sharedSettings)
   .settings(
     moduleName := "mtags-shared",
     crossTarget := target.value / s"scala-${scalaVersion.value}",
@@ -438,22 +442,19 @@ lazy val mtagsShared = project
     (Compile / PB.targets) :=
       Seq(PB.gens.java(V.protobuf) -> (Compile / sourceManaged).value),
   )
+  .settings(scala3With213Mtags)
   .dependsOn(interfaces, jsemanticdb)
 
-// mtags and mtags-shared compiled with Scala 3. These are separate projects, because
-// adding Scala 3 to `crossScalaVersions` of the original ones lets `+` and `++` move them
-// to Scala 3 while the modules depending on them stay on 2.13.
-val scala3Variant = Seq(
-  scalaVersion := V.scala3,
-  crossScalaVersions := List(V.scala3),
-  publish / skip := true,
-)
-
-lazy val mtagsShared3 = mtagsShared
-  .withId("mtags-shared-3")
-  .settings(scala3Variant)
-  .settings(target := baseDirectory.value / "target" / "scala-3-variant")
-  .disablePlugins(ScalafixPlugin, BloopPlugin)
+// The portable mtags modules are built with Scala 3 for metals, and with Scala 2
+// for the presentation compiler in mtags. The 2.13 twins share the sources, and
+// the other Scala versions are set dynamically, see `configureMtagsScalaVersionDynamically`.
+lazy val mtagsShared213 = mtagsShared
+  .withId("mtags-shared-2-13")
+  .settings(
+    onScala213,
+    target := (mtagsShared / baseDirectory).value / "target-2.13",
+    publish / skip := true,
+  )
 
 def multiScalaDirectories(root: File, scalaVersion: String) = {
   val base = root / "src" / "main"
@@ -497,12 +498,12 @@ def scala3ScalametaDependency: ModuleID = withExcludes(
     .cross(CrossVersion.for3Use2_13)
 )
 
-val mtagsSettings = List(
+def mtagsSettings(module: String) = List(
   crossScalaVersions := V.supportedScalaVersions,
   crossTarget := target.value / s"scala-${scalaVersion.value}",
   crossVersion := CrossVersion.full,
   Compile / unmanagedSourceDirectories ++= multiScalaDirectories(
-    (ThisBuild / baseDirectory).value / "mtags",
+    (ThisBuild / baseDirectory).value / module,
     scalaVersion.value,
   ),
   libraryDependencies ++= Seq(
@@ -557,28 +558,37 @@ val pprintDebuggingDependency: List[ModuleID] =
   // use println anymore for debugging because pprint.log is 100 times better.
   else List("com.lihaoyi" %% "pprint" % V.pprint)
 
+def mtagsCoreProject(id: String, shared: Project) =
+  Project(id, file("mtags-core"))
+    .settings(
+      sharedSettings,
+      mtagsSettings("mtags-core"),
+      moduleName := "mtags-core",
+    )
+    .settings(scala3With213Mtags)
+    .dependsOn(shared, `semanticdb-protoc`)
+
+// What of mtags doesn't depend on the Scala 2 compiler.
+lazy val mtagsCore = mtagsCoreProject("mtagsCore", mtagsShared)
+
+lazy val mtagsCore213 = mtagsCoreProject("mtags-core-2-13", mtagsShared213)
+  .settings(
+    onScala213,
+    target := (mtagsCore / baseDirectory).value / "target-2.13",
+    publish / skip := true,
+  )
+
+// The presentation compiler for Scala 2, loaded by metals in its own classloader.
 lazy val mtags = project
   .settings(
     sharedSettings,
     onScala213,
-    mtagsSettings,
+    mtagsSettings("mtags"),
     moduleName := "mtags",
     projectDependencies := projectDependencies.value,
   )
-  .dependsOn(mtagsShared, `semanticdb-protoc`)
+  .dependsOn(mtagsCore213, mtagsShared213, `semanticdb-protoc`)
   .enablePlugins(BuildInfoPlugin)
-
-lazy val mtags3 = project
-  .withId("mtags-3")
-  .in(file("mtags"))
-  .settings(sharedSettings, mtagsSettings, scala3Variant)
-  .settings(
-    moduleName := "mtags",
-    target := baseDirectory.value / "target" / "scala-3-variant",
-  )
-  .dependsOn(mtagsShared3, `semanticdb-protoc`)
-  .enablePlugins(BuildInfoPlugin)
-  .disablePlugins(ScalafixPlugin, BloopPlugin)
 
 val toolchainJavaOptions = List(
   "--add-modules",
@@ -645,7 +655,7 @@ lazy val `mtags-java` = project
     Compile / javacOptions ++= List("-Xlint:deprecation"),
   )
   .configure(JavaPcSettings.settings(sharedSettings))
-  .settings(onScala213)
+  .settings(scala3With213Mtags)
   .dependsOn(interfaces, mtagsShared, `semanticdb-javac`, turbine)
 
 lazy val `semanticdb-protoc` = project
@@ -667,11 +677,16 @@ lazy val `semanticdb-protoc` = project
 lazy val `mtags-protobuf` = project
   .settings(
     sharedSettings,
-    onScala213,
     libraryDependencies ++= pprintDebuggingDependency,
-    libraryDependencies +=
-      "org.scalameta" %% "scalameta" % V.semanticdb(scalaVersion.value),
+    libraryDependencies ++= crossSetting(
+      scalaVersion.value,
+      if213 = List(
+        "org.scalameta" %% "scalameta" % V.semanticdb(scalaVersion.value)
+      ),
+      if3 = List(scala3ScalametaDependency),
+    ),
   )
+  .settings(scala3With213Mtags)
   .dependsOn(interfaces, mtagsShared, `semanticdb-protoc`)
 
 lazy val `gradle-extractor` = project
@@ -705,8 +720,6 @@ val mtagsFrom213 = Seq(
       deps.map { m =>
         if (m.name == "mtags")
           m.withCrossVersion(CrossVersion.constant(V.scala213))
-        else if (m.name.startsWith("mtags"))
-          m.withCrossVersion(CrossVersion.for3Use2_13)
         else m
       }
   }
@@ -826,6 +839,10 @@ lazy val metals = project
         scalaVersion.value
       )).cross(CrossVersion.constant(V.scala213)),
       "org.scalameta" %% "semanticdb-shared" % V.semanticdb(scalaVersion.value),
+      // used to be brought in by mtags
+      "com.googlecode.java-diff-utils" % "diffutils" % "1.3.0",
+      ("org.scalameta" % "semanticdb-scalac-core" % V.semanticdb(V.scala213))
+        .cross(CrossVersion.constant(V.scala213)),
       "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
       ("org.virtuslab.scala-cli" % "scala-cli-bsp" % V.scalaCli)
         .exclude("ch.epfl.scala", "bsp4j"),
@@ -887,7 +904,7 @@ lazy val metals = project
     ),
   )
   .settings(scala3With213Mtags)
-  .dependsOn(mtags, `mtags-java`, `mtags-protobuf`)
+  .dependsOn(mtagsCore, `mtags-java`, `mtags-protobuf`)
   .enablePlugins(BuildInfoPlugin)
 
 lazy val `metals-mcp` = project
@@ -1016,6 +1033,9 @@ def runMtagsPublishLocal(
     .appendWithSession(
       List(
         mtagsShared / scalaVersion := scalaV,
+        mtagsShared213 / scalaVersion := scalaV,
+        mtagsCore / scalaVersion := scalaV,
+        mtagsCore213 / scalaVersion := scalaV,
         mtags / scalaVersion := scalaV,
         ThisBuild / version := projectV,
         ThisBuild / useSuperShell := false,
@@ -1028,8 +1048,12 @@ def runMtagsPublishLocal(
 
   val (s2, _) = Project
     .extract(s1)
-    .runTask(mtags / publishLocal, s1)
-  s2
+    .runTask(mtagsCore / publishLocal, s1)
+
+  val (s3, _) = Project
+    .extract(s2)
+    .runTask(mtags / publishLocal, s2)
+  s3
 }
 
 def runMtagsPublishGhPackages(
@@ -1041,6 +1065,9 @@ def runMtagsPublishGhPackages(
     .appendWithSession(
       List(
         mtagsShared / scalaVersion := scalaV,
+        mtagsShared213 / scalaVersion := scalaV,
+        mtagsCore / scalaVersion := scalaV,
+        mtagsCore213 / scalaVersion := scalaV,
         mtags / scalaVersion := scalaV,
         ThisBuild / useSuperShell := false,
       ),
@@ -1052,8 +1079,12 @@ def runMtagsPublishGhPackages(
 
   val (s2, _) = Project
     .extract(s1)
-    .runTask(mtags / publish, s1)
-  s2
+    .runTask(mtagsCore / publish, s1)
+
+  val (s3, _) = Project
+    .extract(s2)
+    .runTask(mtags / publish, s2)
+  s3
 }
 
 def crossPublishLocal(scalaV: String) =
@@ -1083,61 +1114,72 @@ def publishBinaryMtags =
       publishAllMtags(V.quickPublishScalaVersions),
     )
 
-lazy val mtest = project
-  .in(file("tests/mtest"))
-  .settings(
-    // these modules are also built for Scala 2.12/2.13, where only the old syntax compiles
-    scalacOptions ++= crossSetting(
-      scalaVersion.value,
-      if3 = List(
-        "-Wconf:msg=no longer supported for vararg splices:silent",
-        "-Wconf:msg=is deprecated for wildcard arguments of types:silent",
+def mtestProject(id: String, core: Project) =
+  Project(id, file("tests/mtest"))
+    .settings(
+      // these modules are also built for Scala 2.12/2.13, where only the old syntax compiles
+      scalacOptions ++= crossSetting(
+        scalaVersion.value,
+        if3 = List(
+          "-Wconf:msg=no longer supported for vararg splices:silent",
+          "-Wconf:msg=is deprecated for wildcard arguments of types:silent",
+        ),
       ),
-    ),
-    testSettings,
-    sharedSettings,
-    libraryDependencies ++=
-      List(
-        "org.scalameta" %% "munit" % {
-          if (scalaVersion.value.startsWith("2.11")) "1.0.0-M10"
-          else if (scalaVersion.value == "2.13.17") "1.2.1"
-          else if (scalaVersion.value == "2.13.16") "1.2.0"
-          else if (scalaVersion.value == "2.13.15") "1.0.4"
-          else V.munit
-        },
-        "com.outr" %% "scribe" % V.scribe(scalaVersion.value),
-        "com.outr" %% "scribe-slf4j2" % V.scribe(scalaVersion.value),
-        "io.get-coursier" % "interface" % V.coursierInterfaces,
-      ),
-    dependencyOverrides += "org.scala-lang" % "scala-library" % {
-      if (isScala3(CrossVersion.partialVersion(scalaVersion.value))) V.scala213
-      else scalaVersion.value
-    },
-    buildInfoPackage := "tests",
-    buildInfoObject := "BuildInfoVersions",
-    buildInfoKeys := Seq[BuildInfoKey](
-      "scala212" -> V.scala212,
-      "scala213" -> V.scala213,
-      "scala3" -> V.scala3,
-      "scalaVersion" -> {
+      testSettings,
+      sharedSettings,
+      libraryDependencies ++=
+        List(
+          "org.scalameta" %% "munit" % {
+            if (scalaVersion.value.startsWith("2.11")) "1.0.0-M10"
+            else if (scalaVersion.value == "2.13.17") "1.2.1"
+            else if (scalaVersion.value == "2.13.16") "1.2.0"
+            else if (scalaVersion.value == "2.13.15") "1.0.4"
+            else V.munit
+          },
+          "com.outr" %% "scribe" % V.scribe(scalaVersion.value),
+          "com.outr" %% "scribe-slf4j2" % V.scribe(scalaVersion.value),
+          "io.get-coursier" % "interface" % V.coursierInterfaces,
+        ),
+      dependencyOverrides += "org.scala-lang" % "scala-library" % {
         if (isScala3(CrossVersion.partialVersion(scalaVersion.value)))
           V.scala213
         else scalaVersion.value
       },
-      "kindProjector" -> V.kindProjector,
-      "betterMonadicFor" -> V.betterMonadicFor,
-      "lastSupportedSemanticdb" -> SemanticDbSupport.last,
-      "protobufVersion" -> V.protobuf,
-    ),
-    crossScalaVersions := V.supportedScalaVersions,
-    Compile / unmanagedSourceDirectories ++= multiScalaDirectories(
-      (ThisBuild / baseDirectory).value / "tests" / "mtest",
-      scalaVersion.value,
-    ),
+      buildInfoPackage := "tests",
+      buildInfoObject := "BuildInfoVersions",
+      buildInfoKeys := Seq[BuildInfoKey](
+        "scala212" -> V.scala212,
+        "scala213" -> V.scala213,
+        "scala3" -> V.scala3,
+        "scalaVersion" -> {
+          if (isScala3(CrossVersion.partialVersion(scalaVersion.value)))
+            V.scala213
+          else scalaVersion.value
+        },
+        "kindProjector" -> V.kindProjector,
+        "betterMonadicFor" -> V.betterMonadicFor,
+        "lastSupportedSemanticdb" -> SemanticDbSupport.last,
+        "protobufVersion" -> V.protobuf,
+      ),
+      crossScalaVersions := V.supportedScalaVersions,
+      Compile / unmanagedSourceDirectories ++= multiScalaDirectories(
+        (ThisBuild / baseDirectory).value / "tests" / "mtest",
+        scalaVersion.value,
+      ),
+    )
+    .settings(scala3With213Mtags)
+    .dependsOn(core, `semanticdb-javac`)
+    .enablePlugins(BuildInfoPlugin)
+
+lazy val mtest = mtestProject("mtest", mtagsCore)
+
+// mtest for the presentation compiler tests, which run on Scala 2.
+lazy val mtest213 = mtestProject("mtest-2-13", mtagsCore213)
+  .settings(
+    onScala213,
+    target := (mtest / baseDirectory).value / "target-2.13",
+    publish / skip := true,
   )
-  .settings(scala3With213Mtags)
-  .dependsOn(mtags, `semanticdb-javac`)
-  .enablePlugins(BuildInfoPlugin)
 
 lazy val cross = project
   .in(file("tests/cross"))
@@ -1152,10 +1194,12 @@ lazy val cross = project
     ),
     testSettings,
     sharedSettings,
+    // the presentation compiler tests run on Scala 2
+    onScala213,
     crossScalaVersions := V.supportedScalaVersions,
     scala3With213Mtags,
   )
-  .dependsOn(mtest)
+  .dependsOn(mtest213, mtags)
 
 // This plugin is ~5kb with no external dependencies. It only uses javac APIs to
 // wipe out method bodies and field initializers.

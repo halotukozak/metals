@@ -6,6 +6,7 @@ import scala.annotation.tailrec
 
 import scala.meta.internal.metals.PcQueryContext
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.pc.InlayHintsParams
 
 import org.eclipse.lsp4j.InlayHint

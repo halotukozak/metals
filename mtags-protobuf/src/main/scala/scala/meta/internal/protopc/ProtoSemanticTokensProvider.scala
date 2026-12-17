@@ -46,7 +46,7 @@ class ProtoSemanticTokensProvider(
     // Collect tokens from all declarations
     file.declarations().asScala.foreach {
       case msg: MessageDecl => collectMessageTokens(msg, tokens)
-      case enum: EnumDecl => collectEnumTokens(enum, tokens)
+      case enumDecl: EnumDecl => collectEnumTokens(enumDecl, tokens)
       case svc: ServiceDecl => collectServiceTokens(svc, tokens)
       case _ => // ignore other declarations
     }
@@ -109,14 +109,14 @@ class ProtoSemanticTokensProvider(
   }
 
   private def collectEnumTokens(
-      enum: EnumDecl,
+      enumDecl: EnumDecl,
       tokens: scala.collection.mutable.ArrayBuffer[Node]
   ): Unit = {
     // Enum name
-    addToken(enum.name(), SemanticTokenTypes.Enum, tokens)
+    addToken(enumDecl.name(), SemanticTokenTypes.Enum, tokens)
 
     // Enum values
-    enum.values().asScala.foreach { value =>
+    enumDecl.values().asScala.foreach { value =>
       addToken(value.name(), SemanticTokenTypes.EnumMember, tokens)
     }
   }

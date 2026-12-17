@@ -6,14 +6,14 @@ import scala.concurrent.ExecutionContext.Implicits.global
 
 import scala.meta.internal.metals.MetalsEnrichments.*
 import scala.meta.internal.metals.decompile.CfrDecompiler
-import scala.meta.internal.mtags.BuildInfo
+import tests.BuildInfoVersions
 
 import tests.BaseSuite
 import tests.Library
 
 class CfrDecompilerSuite extends BaseSuite {
   test("decompile-scala-library-class") {
-    val scalaVersion = BuildInfo.scalaCompilerVersion
+    val scalaVersion = BuildInfoVersions.scalaVersion
     val scalaLibraryJar = Library.getScalaLibraryJarPath(scalaVersion)
 
     // Decompile a well-known Scala class (e.g., scala.Option)

@@ -2,6 +2,7 @@ package scala.meta.internal.pc.completions
 
 import scala.meta.internal.mtags.CoursierComplete
 import scala.meta.internal.mtags.MtagsEnrichments._
+import scala.meta.internal.mtags.MtagsPlatformEnrichments._
 import scala.meta.internal.pc.MetalsGlobal
 
 trait MillIvyCompletions {

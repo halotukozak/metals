@@ -2,7 +2,7 @@ package tests
 
 import scala.concurrent.Future
 
-import scala.meta.internal.pc.Identifier
+import scala.meta.internal.mtags.KeywordWrapper
 
 import munit.Location
 import munit.TestOptions
@@ -69,7 +69,7 @@ abstract class BaseRenameLspSuite(name: String) extends BaseLspSuite(name) {
       val expectedFiles = (renamedTo: String) =>
         files.map { (file, code) =>
           fileRenames.getOrElse(file, file) -> {
-            val expectedName = Identifier.backtickWrap(renamedTo)
+            val expectedName = KeywordWrapper.Scala2.backtickWrap(renamedTo)
             val expected = if (!notRenamed) {
               code
                 .replaceAll("\\<\\<\\S*\\>\\>", expectedName)

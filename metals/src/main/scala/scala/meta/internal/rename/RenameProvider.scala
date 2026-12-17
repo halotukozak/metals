@@ -27,7 +27,7 @@ import scala.meta.internal.metals.mbt.MbtReferenceProvider
 import scala.meta.internal.mtags.DefinitionAlternatives.GlobalSymbol
 import scala.meta.internal.mtags.Symbol
 import scala.meta.internal.parsing.Trees
-import scala.meta.internal.pc.Identifier
+import scala.meta.internal.mtags.KeywordWrapper
 import scala.meta.internal.semanticdb as s
 import scala.meta.internal.semanticdb.Scala.*
 import scala.meta.internal.semanticdb.SelectTree
@@ -192,7 +192,7 @@ final class RenameProvider(
           if (suggestedName.isBackticked)
             suggestedName.stripBackticks
           else suggestedName
-        val newName = Identifier.backtickWrap(withoutBackticks)
+        val newName = KeywordWrapper.Scala2.backtickWrap(withoutBackticks)
         def isNotRenamedSymbol(
             text: String,
             occ: LspOccurrence,

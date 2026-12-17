@@ -5,9 +5,9 @@ import scala.reflect.internal.util.Position
 import scala.meta.pc.RangeParams
 
 /**
- * Enrichments that depend on the Scala 2 compiler, see the Scala 3 counterpart in `scala-3`.
+ * Enrichments that depend on the Scala 2 compiler.
  */
-trait MtagsPlatformEnrichments {
+object MtagsPlatformEnrichments {
 
   implicit class XtensionPositionMtags(pos: Position) {
     def encloses(other: Position): Boolean =

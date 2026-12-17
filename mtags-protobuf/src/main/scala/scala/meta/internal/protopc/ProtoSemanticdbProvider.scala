@@ -50,7 +50,7 @@ class ProtoSemanticdbProvider(
     // Collect occurrences from all declarations
     file.declarations().asScala.foreach {
       case msg: MessageDecl => collectMessage(msg, builder)
-      case enum: EnumDecl => collectEnum(enum, builder)
+      case enumDecl: EnumDecl => collectEnum(enumDecl, builder)
       case svc: ServiceDecl => collectService(svc, builder)
       case _ => // ignore
     }
@@ -172,10 +172,10 @@ class ProtoSemanticdbProvider(
   }
 
   private def collectEnum(
-      enum: EnumDecl,
+      enumDecl: EnumDecl,
       builder: Semanticdb.TextDocument.Builder
   ): Unit = {
-    val sym = symbolTable.lookup(enum)
+    val sym = symbolTable.lookup(enumDecl)
     if (sym == null) return
     val symbol = semanticdbSymbol(sym)
 
@@ -183,7 +183,7 @@ class ProtoSemanticdbProvider(
     builder.addOccurrences(
       Semanticdb.SymbolOccurrence
         .newBuilder()
-        .setRange(identToRange(enum.name()))
+        .setRange(identToRange(enumDecl.name()))
         .setSymbol(symbol)
         .setRole(Semanticdb.SymbolOccurrence.Role.DEFINITION)
         .build()
@@ -196,12 +196,12 @@ class ProtoSemanticdbProvider(
         .setSymbol(symbol)
         .setLanguage(Semanticdb.Language.UNKNOWN_LANGUAGE)
         .setKind(Semanticdb.SymbolInformation.Kind.CLASS)
-        .setDisplayName(enum.name().value())
+        .setDisplayName(enumDecl.name().value())
         .build()
     )
 
     // Enum values
-    enum.values().asScala.foreach { value =>
+    enumDecl.values().asScala.foreach { value =>
       collectEnumValue(value, builder)
     }
   }
