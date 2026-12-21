@@ -9,6 +9,7 @@ import scala.meta.internal.metals.BuildInfo
 import scala.meta.internal.metals.BuildTargets
 import scala.meta.internal.metals.ConnectionProvider
 import scala.meta.internal.metals.MetalsServerConfig
+import scala.meta.internal.metals.doctor.Doctor
 import scala.meta.internal.metals.mcp.McpQueryEngine
 import scala.meta.io.AbsolutePath
 
@@ -36,6 +37,7 @@ class MetalsMcpServer(
     protected val scalafmtRunner: ScalafmtRunner,
     protected val scalafixLlmRuleProvider: ScalafixLlmRuleProvider,
     protected val indexingPromise: Promise[Unit],
+    protected val doctor: Doctor,
 )(implicit
     protected val ec: ExecutionContext
 ) extends MetalsMcpTools {
